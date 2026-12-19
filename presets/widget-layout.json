@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "theme": "phosphor",
+  "look": "std",
+  "cell": 56,
+  "widgets": [
+    {
+      "type": "media",
+      "size": "M",
+      "x": 26,
+      "y": 9,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": false,
+        "border": false
+      },
+      "cfg": {
+        "look": "scope",
+        "viz": "wave",
+        "art": true,
+        "progress": true,
+        "color": "primary"
+      }
+    },
+    {
+      "type": "clock-led",
+      "size": "M",
+      "x": 26,
+      "y": 1,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.55,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "design": "strip",
+        "ringOf": "seconds",
+        "format": "24",
+        "seconds": false,
+        "date": "short",
+        "color": "primary"
+      }
+    },
+    {
+      "type": "github-profile",
+      "size": "L",
+      "x": 0,
+      "y": 13,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "graph": true,
+        "languages": true,
+        "repoSort": "stars",
+        "forks": true,
+        "avatar": true,
+        "refresh": 30,
+        "color": "primary",
+        "color2": "secondary"
+      }
+    },
+    {
+      "type": "calendar",
+      "size": "M",
+      "x": 26,
+      "y": 17,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "firstDay": "mon",
+        "weeks": false,
+        "color": "primary"
+      }
+    },
+    {
+      "type": "pomodoro",
+      "size": "S",
+      "x": 26,
+      "y": 5,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "focus": 25,
+        "rest": 5,
+        "notify": true,
+        "color": "primary"
+      }
+    },
+    {
+      "type": "battery-power",
+      "size": "M",
+      "x": 26,
+      "y": 13,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "color": "primary"
+      }
+    },
+    {
+      "type": "net",
+      "size": "M",
+      "x": 0,
+      "y": 5,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "design": "bars",
+        "unit": "bytes",
+        "interval": 1,
+        "color": "primary",
+        "color2": "secondary"
+      }
+    },
+    {
+      "type": "usage-limits",
+      "size": "M",
+      "x": 0,
+      "y": 9,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 11,
+        "shadow": true,
+        "border": true
+      },
+      "cfg": {
+        "look": "led",
+        "show": "codex",
+        "warn": 90,
+        "color": "primary",
+        "color2": "secondary"
+      }
+    },
+    {
+      "type": "ram-ring",
+      "size": "S",
+      "x": 0,
+      "y": 1,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "swap": true,
+        "interval": 2,
+        "label": true,
+        "color": "primary"
+      }
+    },
+    {
+      "type": "cpu-graph",
+      "size": "S",
+      "x": 4,
+      "y": 1,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "design": "line",
+        "scale": "auto",
+        "gradient": true,
+        "series2": "temp",
+        "interval": 2,
+        "fill": true,
+        "label": true,
+        "color": "primary",
+        "color2": "secondary"
+      }
+    },
+    {
+      "type": "weather",
+      "size": "S",
+      "x": 30,
+      "y": 5,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "units": "metric",
+        "forecast": true,
+        "color": "primary"
+      }
+    },
+    {
+      "type": "orbit-phone",
+      "size": "W",
+      "x": 11,
+      "y": 17,
+      "locked": false,
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      },
+      "cfg": {
+        "color": "primary"
+      }
+    }
+  ]
+}

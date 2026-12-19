@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit · Feature planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11121a;color:#ebe9fa;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:32px 24px 120px}small, .eyebrow{font-size:12px;letter-spacing:.12em;color:#bcabfb;font-weight:700;text-transform:uppercase}h1{font-size:clamp(30px,5vw,50px);letter-spacing:-.045em;margin:18px 0 6px;line-height:1.15}p{margin:7px 0;color:#bbbcd0}button,input,select{border:1px solid #413e55;background:#232432;color:inherit;font:inherit;font-size:14px;border-radius:13px;padding:11px 14px}button,select{cursor:pointer}button:hover{border-color:#c2acff}button[aria-pressed=true],.main{color:#211b39;background:#c6b5ff;font-weight:650}nav,.filters,.dock,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}nav{margin:24px 0 10px}.filters{position:sticky;top:0;background:#11121af5;z-index:1;padding:10px 0}input[type=search]{flex:1;min-width:150px}select{max-width:100%}h2{font-size:18px;letter-spacing:-.02em;margin:26px 0 10px}article{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{display:flex;flex-direction:column;cursor:pointer;background:#1d1e2b;border-radius:17px;border:1px solid #303142;padding:16px 18px;overflow-wrap:anywhere}label:has(input:checked){background:#282143;border-color:#a991ff}label p{font-size:14px}code{font:12px/1.5 monospace;color:#9fe1d1;overflow-wrap:anywhere}input[type=checkbox]{accent-color:#b5a0ff;width:19px;height:19px;margin:0 0 0 auto}strong{margin-top:8px;font-size:17px}footer{position:fixed;bottom:0;width:100%;background:#171825fa;border-top:1px solid #39384d;z-index:2}.dock{max-width:1120px;padding:14px 24px;margin:auto}.dock span{margin-right:auto;font-size:14px}dialog{background:#202130;color:#fff;border:1px solid #767296;border-radius:18px;width:min(90vw,560px)}textarea{width:100%;height:220px;margin:12px 0;background:#141421;color:#fff;padding:12px}button:disabled{opacity:.5}button:focus-visible,label:focus-within{outline:2px solid #92e7d9}#result{font-size:14px;color:#a5dacc} @media(max-width:680px){article{grid-template-columns:1fr}main{padding:22px 14px 170px}.filters{position:static}.dock{padding:12px}.dock span{width:100%}button{padding:9px 10px}nav{gap:6px}}
+</style>
+<main><div class="eyebrow">◉ &nbsp; Orbit Settings &nbsp; / &nbsp; Project review</div>
+<h1>What should Orbit add next?</h1>
+<p>Select ideas or individual Caelestia properties. Open “My list” to copy your choices into chat.<br>This page works offline. It never changes your desktop. Save a list before closing the page.</p>
+<nav id="tabs" aria-label="Catalogue"></nav>
+<div class="filters"><input type="search" id="search" placeholder="Search by setting, feature or key…" aria-label="Search"><select id="group" aria-label="Category"></select><button id="selected" aria-pressed="false">Selected only</button></div>
+<div id="result" role="status"></div><div id="cards"></div>
+</main>
+<footer><div class="dock"><span id="total" aria-live="polite"></span><button id="clear">Clear</button><button id="save">Save list</button><button class="main" id="list">My list ↗</button></div></footer>
+<dialog id="dialog"><strong>Copy your selections into chat</strong><textarea readonly id="output" aria-label="Selected items"></textarea><div class="row"><button id="copy" class="main">Copy list</button><button id="close">Close</button></div></dialog>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id),chosen=new Set(),names=['Feature ideas','Missing properties','Current controls'];
+let tab=0,only=false;
+function node(tag,txt,parent){const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n}
+function choose(i){tab=i;el('search').value='';only=false;el('group').replaceChildren(new Option('All categories',''));for(const g of new Set(data[i].map(r=>r[2])))el('group').add(new Option(g,g));[...el('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));draw()}
+function tally(){el('total').textContent=chosen.size+' selected across both lists';for(const id of ['list','save','clear'])el(id).disabled=!chosen.size}
+function draw(){
+const q=el('search').value.toLowerCase().trim().split(/\s+/),g=el('group').value;
+el('selected').hidden=tab===2;el('selected').setAttribute('aria-pressed',only);
+const rows=data[tab].filter(r=>(!g||g===r[2])&&(!only||chosen.has(r[0]))&&q.every(w=>r.join(' ').toLowerCase().includes(w)));
+const canvas=el('cards');canvas.replaceChildren();el('result').textContent=rows.length+' results'+(tab===2?' · Read-only reference, including optional modules':tab===1?' · Configuration paths from Caelestia 2.5.0':' · Proposals only');
+const groups=new Map();
+for(const [id,title,group,desc] of rows){
+ if(!groups.has(group)){node('h2',group,canvas);groups.set(group,node('article','',canvas))}
+ const card=node('label','',groups.get(group)),row=node('div','',card);row.className='row';node('code',id,row);
+ if(tab!==2){const box=node('input','',row);box.type='checkbox';box.checked=chosen.has(id);box.onchange=()=>{box.checked?chosen.add(id):chosen.delete(id);if(only)draw();else tally()}}
+ else card.style.cursor='default';
+ node('strong',title,card);node('p',desc,card);
+}
+if(!rows.length)node('p','No matching items here. Try another category or tab.',canvas);tally()
+}
+function summary(){return 'Orbit Settings — Please include these items. Leave the other proposals undecided.\n'+data.slice(0,2).flat().filter(r=>chosen.has(r[0])).map(r=>'- '+r[0]+' · '+r[1]).join('\n')}
+names.forEach((n,i)=>node('button',n+'  '+data[i].length,el('tabs')).onclick=()=>choose(i));el('search').oninput=draw;el('group').onchange=draw;el('selected').onclick=()=>{only=!only;draw()};el('clear').onclick=()=>{if(confirm('Clear all selections?')){chosen.clear();only=false;draw()}};
+el('list').onclick=()=>{el('copy').textContent='Copy list';el('output').value=summary();el('dialog').showModal();el('output').select()};el('close').onclick=()=>el('dialog').close();el('copy').onclick=async()=>{el('output').select();try{await navigator.clipboard.writeText(summary());el('copy').textContent='Copied'}catch{el('copy').textContent='Press Ctrl+C'}};
+el('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([summary()],{type:'text/plain'}));a.download='Orbit-choices.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};choose(0);
+</script></html>
