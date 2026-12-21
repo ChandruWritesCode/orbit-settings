@@ -9,7 +9,7 @@ HOME=Path.home()
 APP=HOME/".local/share/orbit-settings"
 HISTORY=HOME/".local/state/orbit-settings/install-history"
 DESKTOP=HOME/".local/share/applications/orbit-settings.desktop"
-PAYLOAD=("orbit.py","studio.py","presets/chandru.json","presets/widget-layout.json","presets/shell-extras.json",
+PAYLOAD=("orbit.py","studio.py","workspace_motion.py","presets/chandru.json","presets/widget-layout.json","presets/shell-extras.json",
          "docs/caelestia-2.5.json","docs/MODULES.md","docs/STUDIO.md","LICENSE")
 DEST={name:APP/name for name in PAYLOAD+("orbit.png",)}|{"launcher":DESKTOP}
 def hashfile(p):
