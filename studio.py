@@ -213,9 +213,9 @@ class Studio:
            ("Notifications",lambda:self.browse("notifs.")),("Player & services",lambda:self.browse("services.")),("Launcher",lambda:self.browse("launcher."))]),
           ("Profiles & recovery",[("Review changes",self.preview),("Try for 15 seconds",self.trial),("Snapshots",self.snapshots),
            ("Export profile",self.export_profile),("Import profile",self.import_profile),("Compatibility",self.diagnostics),("Saved profiles",self.profile_editor),("Automatic profiles",self.routines),("Video editor",self.clip)]),
-          ("Desktop",[("Wallpapers",self.wallpapers),("Palette & contrast",self.colours),("Accessibility",self.access),
+          ("Desktop",[("Workspace motion",self.workspace_motion),("Wallpapers",self.wallpapers),("Palette & contrast",self.colours),("Accessibility",self.access),
             ("Widget controls",self.widgets),("Power monitor",self.battery),("Audio & network",self.system),
-            ("Phone & mirror",self.phones),("Displays",self.display),("Integrations",self.modules),("Dashboard order",self.tab_editor),("Session menu",lambda:self.browse("session.")),("Gestures",lambda:w.select("Gestures"))] if not w.shell_only else [("Wallpapers",self.wallpapers),("Contrast",self.colours),("Accessibility",self.access)]),
+            ("Phone & mirror",self.phones),("Displays",self.display),("Integrations",self.modules),("Dashboard order",self.tab_editor),("Session menu",lambda:self.browse("session.")),("Gestures",lambda:w.select("Gestures"))] if not w.shell_only else [("Workspace motion",self.workspace_motion),("Wallpapers",self.wallpapers),("Contrast",self.colours),("Accessibility",self.access)]),
           ("Hyprland",[] if w.shell_only else [("Window rules",lambda:self.rules_editor("windows")),("Workspaces",lambda:self.rules_editor("workspaces")),
           ("Device settings",lambda:self.rules_editor("devices")),("Animation curves",lambda:self.rules_editor("animations")),("Keyboard & mouse",lambda:self.rules_editor("input")),("Window memory",self.memory),
           ("Shortcut list",self.cheat),("Import bindings",self.import_keys),("Gesture tester",self.gestures)])]:
@@ -688,6 +688,10 @@ class Studio:
             d.accept()
         note(l,"Session only. The compositor must support wlr-randr. The confirmation dialog must stay running.")
         self.button(l,"Test for 15 seconds",test);d.exec()
+    def workspace_motion(self):
+        import workspace_motion
+        workspace_motion.show(self)
+
     def modules(self):
         d,l=dlg(self.w,"Integrations",690,550)
         note(l,"Installer checks are read-only. Changes can restart the shell. Save and close other editors first.")
