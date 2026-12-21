@@ -73,3 +73,19 @@ Download the planner and open it in a browser. It works locally and can export a
 ## Credits and licence
 
 Orbit is maintained by ChandruWritesCode. It integrates with Caelestia, Hyprland, Quickshell and third-party tools. The optional widget host is [Desktop Widget Control](https://github.com/lunanoir21/desktop-widget-control). Orbit code and documentation are distributed under the [GNU General Public License version 3 only](LICENSE).
+
+## Workspace motion
+
+Open **Studio → Desktop → Workspace motion**. Choose a style and **Apply for next overview**. Open the overview with your existing gesture or run `qs -n -c orbit-overview`. This optional feature needs Quickshell, Hyprland and the Caelestia QML modules. It leaves key bindings and workspace switching gestures alone.
+
+| Style | Interaction |
+|---|---|
+| Material rows | Browse a vertical list of workspaces with staggered icon entry. |
+| Magnifying dock | Lift an icon and gently enlarge its neighbours on hover. |
+| Workspace groups | Arrange each workspace as a compact grid. |
+| Radial switcher | Fan icons out around a workspace number. |
+| Radial dock | Combine radial entry with outward magnification. This is the suggested style. |
+
+Each window has its own icon. Hover for the title, click to focus or drag onto another workspace. The numbered centres open workspaces. Use Up and Down to change workspace selection, Left and Right to page through windows, Enter to focus and Escape to cancel. Shift + wheel also browses windows. The overview never requests window screenshots.
+
+A first application can create a missing overview or adapt Orbit’s Material overview. Other layouts are left untouched. Back up custom edits to the window list before converting it. Choose **Restore previous overview** in the same dialog to restore the saved file or remove the file Orbit created. The backup is stored in `~/.local/state/orbit-settings/workspace-motion.json`. Restore before rolling back the app. Orbit refuses to overwrite later edits during restoration.
