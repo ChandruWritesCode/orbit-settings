@@ -21,6 +21,16 @@ Snapshots are in `~/.local/state/orbit-settings/history/<timestamp>/`. The core 
 
 Shell-only snapshots contain the JSON file. Optional modules may add other entries. Prefer **Backups** for restoration. If the app cannot start, copy the damaged file somewhere private, compare it with the corresponding snapshot, then restore only the affected file. Follow the [validation steps](USAGE.md#backups-and-recovery).
 
+## Desktop modules
+
+| Component | Responsibility | Local files |
+|---|---|---|
+| `workspace_motion.py` and `overview.qml` | Render the selected style, validate QML and save the original overview. Match windows by address when focusing or moving them. | `~/.config/quickshell/orbit-overview/shell.qml` and `~/.local/state/orbit-settings/workspace-motion.json` |
+| `screen_time.py` | Add a Quickshell singleton and page, then connect them to the shell and dashboard. Verify installed content before an update or undo. | `~/.local/state/orbit-screen-time/backup.json` holds the restore record. `usage.json` holds the local totals. |
+| `orbit.py` wallpaper pipeline | Generate playback copies keyed by source path, size and modification time. | `~/.local/state/orbit-settings/live/optimized/` |
+
+The overview filters visual pointer motion separately from click detection. The app icon can move while the hit target remains anchored. The tracker is a single shell service, so opening additional dashboard views does not multiply elapsed time. Each interval is split at local hour boundaries. App and hourly totals are separate summaries. The file cannot reconstruct which app ran during a particular hour.
+
 ## Separate state
 
 `install.py` manages app files and the launcher separately from settings history. Its rollback checks both backup and installed file hashes. External actions such as opening a phone mirror or moving a widget through its host use independent tools. A settings snapshot cannot undo them.

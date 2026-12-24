@@ -71,6 +71,12 @@ The installer writes Python modules, presets, reference data, documentation, lic
 - **Windows** controls the layout and column sizes. Select scrolling explicitly to use scrolling options. The normal Hyprland layout and Orbit's custom finger-following code are separate. The preset cannot supply missing gesture handlers.
 - **Display & power** contains hardware-specific controls. The existing display test targets eDP-1 and offers a 15-second confirmation. Its brightness buttons target intel_backlight. Do not use these actions for a different output. If TLP is absent, leave its buttons alone.
 
+### Desktop actions
+
+- [Workspace motion](DESKTOP.md#overview) changes how the overview presents windows. **Scrolling** controls how tiled windows move within a workspace. **Gestures** assigns swipe actions. Changing an overview layout leaves your gesture assignments alone.
+- [Screen Time](DESKTOP.md#private-screen-time) adds a dashboard summary and a detailed tab. Use **Export usage history** to keep a private copy of the current seven-day window.
+- [Live wallpaper](DESKTOP.md#live-wallpaper) uses a local video cache. Keep source videos and exports outside your checkout.
+
 ### Example shortcut
 
 1. Open **Shortcuts → Add shortcut**.
@@ -93,6 +99,12 @@ Profile images have a separate `asset-backups` directory when a prior image exis
 
 | Symptom | Check |
 |---|---|
+| Overview opens with the old layout | Apply a style and reopen the overview. Custom five-style files retain their own animation code. See [updating an existing setup](DESKTOP.md#updating-an-existing-setup). |
+| Super+Up does nothing | Test `qs -n -c orbit-overview` in Hyprland. If it opens, check live bindings and the optional shortcut action in **Workspace motion**. |
+| Special workspace missing | Open the overlay, put a window on it and inspect `hyprctl -j workspaces`. The overview lists workspaces Hyprland reports. |
+| Screen time tab missing | The app installer leaves tracking off. Run `python3 screen_time.py --check` from the checkout, install the module if compatible and reload Caelestia. |
+| Yesterday is blank or a total looks low | History begins when tracking starts. Check idle time, lock state and the [counting rules](DESKTOP.md#what-gets-saved). Background apps do not accrue focused time. |
+| Export refused | Pick a new filename in a writable directory. The exporter will not replace a previous report. |
 | Missing PyQt6 or Gio | Check the Python executable. Try /usr/bin/python3 with distribution packages. |
 | Only a few pages | Read the shell-only notice and check the required paths. Keep this mode when using unrelated dotfiles. |
 | Missing widget, phone or gesture options | The corresponding integration is absent or does not match the expected structure. Check [Modules](MODULES.md). |

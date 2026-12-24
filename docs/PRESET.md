@@ -14,6 +14,10 @@ This describes the original desktop with its companion modules. A standard Caele
 
 If Orbit reports a shortcut collision, deselect **Shortcuts**, apply other groups and resolve the individual binding in the editor. If the screen shows zero changes, everything available already matches. A changed or mismatched preset file is rejected. Run the matching source and JSON file from the same release.
 
+## New desktop features
+
+The preset does not start Screen Time, export history, enable hardware helpers or replace your overview template. Choose [Workspace motion](DESKTOP.md#overview) or [Screen Time](DESKTOP.md#private-screen-time) separately. The motion values below describe compatible controls in the snapshot.
+
 ## What is in this snapshot
 
 | Area | Reference behaviour |

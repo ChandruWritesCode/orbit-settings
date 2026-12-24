@@ -1,6 +1,6 @@
 # Integrations and command reference
 
-Orbit edits settings in several independent projects. A page in the sidebar does not prove its backend is installed. The main installer copies the editor and can create the basic overview. Other integrations may need separately installed, matching files. The original machine's entire dotfiles, services, setup scripts, login configuration and hardware patches are intentionally outside this repository.
+Orbit edits settings in several independent projects. A page in the sidebar does not prove its backend is installed. The installer copies the editor, overview template and Screen Time helper into the user’s app directory. Installing the app leaves the running desktop unchanged. Use [the desktop guide](DESKTOP.md) to enable modules. Standalone hardware helpers live in the source checkout under `integrations/` and require matching files or hardware.
 
 ## Support matrix
 
@@ -8,8 +8,9 @@ Orbit edits settings in several independent projects. A page in the sidebar does
 |---|---|---|
 | Shell | Direct JSON controls and bundled preset | Existing Caelestia shell.json. |
 | Lua desktop | Native layout, variables, compatible shortcuts, managed settings and gesture editing | Caelestia Lua dotfiles, working Hyprland, matching variables and hooks. |
-| Scrolling | Native layout and 50% width choice. Controls for existing custom snap, wheel and reveal handlers | The original finger-following, custom edge-reveal and special-workspace Lua code must already be present. |
-| Overview | Basic overview QML and version-sensitive upgrade helpers | Quickshell and a compatible gesture configuration. The full zoom transition needs separate OrbitZoom code. |
+| Scrolling | Native layout and 50% width choice. Controls for existing custom snap, wheel and reveal handlers | The Orbit touch and manual scrolling blocks must already exist. The special workspace switch adapts those blocks to the active overlay. |
+| [Workspace motion](DESKTOP.md#overview) | Five icon layouts, proximity zoom, special workspace focus, drag destinations and optional Super+Up / Down with blur | Quickshell, Hyprland, Caelestia QML and qmlcachegen. Swipe-driven workspace zoom uses a separate OrbitZoom module. |
+| [Screen Time](DESKTOP.md#private-screen-time) | Opt-in summary, hourly and weekly charts, per-app totals, JSON export and removal | Writable Caelestia 2.5 user shell with a supported dashboard. The CLI works independently of Studio. |
 | Wallpaper | Live wallpaper and palette patch helpers, preview and settings | Compatible user-owned shell sources and multimedia tools. Colour integration with widgets needs a matching widget host. |
 | Dashboard | Native tab settings, existing card switches and tab order editor | Per-card changes need the Orbit dashboard module and orbit-dashboard.ini. |
 | Widgets | Host controls and settings for recognised animation, power and data modules | Desktop Widget Control and the matching add-ons for cascade, sleep, usage and battery. Geometry reference in [Preset](PRESET.md). |
@@ -17,6 +18,17 @@ Orbit edits settings in several independent projects. A page in the sidebar does
 | Window memory | Enable and tune an existing restore hook | A matching orbit-memory.lua and hook. No user's saved window positions are distributed. |
 | Power | Idle controls, existing effect profiles and hardware-specific buttons | TLP, brightnessctl or wlr-randr for the corresponding actions. Processor tuning and walk-away detection are outside scope. |
 | Lock | Existing notification, wallpaper and supported face-login preferences | Existing lock-screen integration. Orbit does not install PAM, change the keyring, enrol faces or configure GDM. |
+
+## Standalone helpers
+
+Run these checks from the source checkout without sudo. Each checks one integration. A successful check does not establish that a physical device works. Read [compatibility and rollback](DESKTOP.md#optional-integrations-for-existing-setups) before applying a helper.
+
+| Check | What it targets |
+|---|---|
+| `python3 integrations/orbit-bluetooth.py --check` | BlueZ actions and Nexus pairing components |
+| `python3 integrations/orbit-campus.py --check` | Shared Wi-Fi support for an existing Orbit Phone installation |
+| `python3 integrations/orbit-hdr.py --check` | Intel eDP-1 brightness and HDR quick controls |
+| `python3 integrations/orbit-eco.py --check` | Battery-aware polling for a compatible widget host |
 
 ## Advanced CLI
 

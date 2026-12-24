@@ -22,6 +22,17 @@ The first command opens an offscreen window, reads your existing configuration a
 7. **Widget controls** require the running Desktop Widget Control host. Applying a template position moves a selected matching widget immediately. The host may refuse occupied cells. **Phone & mirror** uses the installed GSConnect helper and lists already authorised ADB devices separately. Keep using the dashboard for initial USB setup.
 8. **Video editor** exports a new silent copy with trim, centre crop and FPS controls using ffmpeg. Time-range preview uses mpv. The original file is retained. **Power monitor** samples battery flow every four seconds only while open.
 
+## Desktop actions
+
+These dialogs work independently of the main settings draft. Apply or discard pending edits before using them.
+
+| Studio → Desktop | When changes appear | How to reverse them |
+|---|---|---|
+| [Workspace motion](DESKTOP.md#overview) | The next time the overview opens | Remove optional shortcuts and blur, then restore the previous overview in the same dialog. |
+| [Screen time](DESKTOP.md#private-screen-time) | After installing the module and reloading Caelestia | Export any history you want to keep, choose **Remove dashboard tracking** and reload the shell. Removal keeps local history. |
+
+In shell-only mode, Workspace motion still lists the five layouts. The shortcut and blur action requires the Lua configuration. For a compatible dashboard, use the [Screen Time commands](DESKTOP.md#command-line) from a full checkout.
+
 ## Rollback
 
 Close Orbit. Run `/usr/bin/python3 install.py --undo` from this project. It restores the previous application files if they still match their installation hashes. Installer history is stored in ~/.local/state/orbit-settings/install-history. To undo desktop edits, use Orbit Backups before rolling the app back. The installer does not undo external device actions.
@@ -35,10 +46,10 @@ The 64 items in OPTIONS.md are a target list. This build does not complete every
 | A | Diagnostics, local diff, visual trial, snapshots, profiles, favourites | Per-line exclusion, persistent automation while closed, structured profile migrations |
 | B | Font and density controls, wallpaper browser, silent video export, contrast tool, native clock and GIF settings | Per-monitor playlists, full app theme sync and side-by-side palette designer |
 | C | Drag-sort compatible dashboard tabs, existing card switches, native entry lists, service, media, notification and session properties | Freeform card resizing, calendar accounts, moving the shell edge, per-app quiet hours |
-| D | App, workspace, keyboard, pointer and animation rule editors, display settings with timed confirmation, existing scroll controls and memory viewer | Freeform overview designer, monitor mirroring and VRR, selective memory clearing, new physics engine |
+| D | App, workspace, keyboard, pointer and animation rule editors, display settings with timed confirmation, shared overlay scrolling controls, five icon overview styles and memory viewer | Freeform overview designer, monitor mirroring and VRR, selective memory clearing, new physics engine |
 | E | Device settings, keyboard layouts, shortcut import and reference sheet, gesture rehearsal and accessibility presets | Raw multitouch recording, chord layers, per-app keymaps and complete button remapping |
-| F | Local widget catalogue, existing grid editor, style and options, matching template positions, pause and resume | One-click complete layout migration, widget dependency installation and per-workspace rules |
+| F | Local widget catalogue, optional Screen Time dashboard, grid editor, style and options, matching template positions, pause and resume | One-click complete layout migration, widget dependency installation and per-workspace rules |
 | G | Battery flow and health, installed audio and network tools, paired phone actions, authorised mirroring, privacy presets | Charge-limit writes, full native routing, universal hotspot onboarding and per-app clipboard policy |
 | H | Metadata editor, dependency report, optional module checks, local installer with rollback, RTL preview | Verified distribution packages, full translations, signed updates, and cross-distro certification |
 
-The live Hyprland socket, widget host, phone, display switching and hardware actions require testing on the target session. This release is for local review.
+The live Hyprland socket, widget host, phone, display switching and hardware actions require testing on the target session. Check [module requirements](MODULES.md) before enabling optional integrations.
