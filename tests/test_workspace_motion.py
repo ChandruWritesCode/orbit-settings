@@ -16,7 +16,7 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(source.count(motion.MARK),1)
             self.assertNotIn('ScreencopyView',source)
             self.assertNotIn('captureSource:',source)
-            self.assertIn('root.choose(lane.modelData,slotItem.modelData)',source)
+            self.assertIn('root.choose(lane.modelData,client)',source)
             self.assertIn('body.drop(mapToItem',source)
             self.assertIn('lanes.itemAt(selected)',source)
             self.assertIn('rows.across ? p.x',source)

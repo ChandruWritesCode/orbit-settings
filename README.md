@@ -6,6 +6,15 @@ Orbit is a graphical settings editor for [Caelestia Shell](https://github.com/ca
 
 ![Orbit Studio showing settings, profiles, recovery tools and Hyprland controls](docs/studio.png)
 
+## Desktop update
+
+[Setup, compatibility and rollback](docs/DESKTOP.md) · [Five overview styles](#workspace-motion)
+
+- Open **Studio → Desktop → Workspace motion** for icon-only layouts, proximity zoom, special workspaces and optional overview shortcuts.
+- Choose **Screen time** for an opt-in dashboard summary, per-app graphs and a private JSON export. Installation leaves tracking off until you enable it.
+- Reuse your normal swipe sensitivity in a special workspace with the Scrolling page. The wallpaper editor can cache optimised playback copies.
+- See the [optional integrations](docs/DESKTOP.md#optional-integrations-for-existing-setups) for Bluetooth, shared Wi-Fi mirroring, HDR and battery-aware widgets.
+
 ## What you can change
 
 | Area | Examples |
@@ -33,7 +42,7 @@ cd orbit-settings
 
 If you downloaded the source ZIP, extract it and run the last two commands inside the extracted folder. **Check** reads the current configuration and tests the editor offscreen. **Open** installs the app for your account and opens Studio. Launch **Orbit Settings** from the application menu thereafter.
 
-To try the editor without installing it, run `/usr/bin/python3 orbit.py --shell-only`. Shell-only mode exposes 68 direct JSON controls. Orbit automatically enables additional pages when it finds the [expected Lua files](docs/USAGE.md#configuration-detection). The reference setup exposes 336 fields across 22 pages. The Studio catalogue overlaps these controls.
+To try the editor without installing it, run `/usr/bin/python3 orbit.py --shell-only`. Shell-only mode exposes 68 direct JSON controls. Orbit automatically enables additional pages when it finds the [expected Lua files](docs/USAGE.md#configuration-detection). Available fields depend on your installed modules. The Studio catalogue overlaps these controls.
 
 ## First edit
 
@@ -76,7 +85,7 @@ Orbit is maintained by ChandruWritesCode. It integrates with Caelestia, Hyprland
 
 ## Workspace motion
 
-Open **Studio → Desktop → Workspace motion**. Choose a style and **Apply for next overview**. Open the overview with your existing gesture or run `qs -n -c orbit-overview`. This optional feature needs Quickshell, Hyprland and the Caelestia QML modules. It leaves key bindings and workspace switching gestures alone.
+Open **Studio → Desktop → Workspace motion**. Choose a style and **Apply for next overview**. Open the overview with your existing gesture or run `qs -n -c orbit-overview`. This optional feature needs Quickshell, Hyprland and the Caelestia QML modules. Applying a style preserves key bindings. Reopen the dialog to add the optional shortcuts and blur rule.
 
 | Style | Interaction |
 |---|---|

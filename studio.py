@@ -213,7 +213,7 @@ class Studio:
            ("Notifications",lambda:self.browse("notifs.")),("Player & services",lambda:self.browse("services.")),("Launcher",lambda:self.browse("launcher."))]),
           ("Profiles & recovery",[("Review changes",self.preview),("Try for 15 seconds",self.trial),("Snapshots",self.snapshots),
            ("Export profile",self.export_profile),("Import profile",self.import_profile),("Compatibility",self.diagnostics),("Saved profiles",self.profile_editor),("Automatic profiles",self.routines),("Video editor",self.clip)]),
-          ("Desktop",[("Workspace motion",self.workspace_motion),("Wallpapers",self.wallpapers),("Palette & contrast",self.colours),("Accessibility",self.access),
+          ("Desktop",[("Workspace motion",self.workspace_motion),("Screen time",self.screen_time),("Wallpapers",self.wallpapers),("Palette & contrast",self.colours),("Accessibility",self.access),
             ("Widget controls",self.widgets),("Power monitor",self.battery),("Audio & network",self.system),
             ("Phone & mirror",self.phones),("Displays",self.display),("Integrations",self.modules),("Dashboard order",self.tab_editor),("Session menu",lambda:self.browse("session.")),("Gestures",lambda:w.select("Gestures"))] if not w.shell_only else [("Workspace motion",self.workspace_motion),("Wallpapers",self.wallpapers),("Contrast",self.colours),("Accessibility",self.access)]),
           ("Hyprland",[] if w.shell_only else [("Window rules",lambda:self.rules_editor("windows")),("Workspaces",lambda:self.rules_editor("workspaces")),
@@ -688,6 +688,10 @@ class Studio:
             d.accept()
         note(l,"Session only. The compositor must support wlr-randr. The confirmation dialog must stay running.")
         self.button(l,"Test for 15 seconds",test);d.exec()
+    def screen_time(self):
+        import screen_time
+        screen_time.show(self)
+
     def workspace_motion(self):
         import workspace_motion
         workspace_motion.show(self)

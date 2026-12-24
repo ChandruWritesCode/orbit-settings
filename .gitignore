@@ -20,3 +20,7 @@ hotspot.json
 *.mp4
 *.webm
 *.gif
+
+# Local screen time exports
+orbit-usage*.json
+usage.json

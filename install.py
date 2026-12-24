@@ -9,7 +9,7 @@ HOME=Path.home()
 APP=HOME/".local/share/orbit-settings"
 HISTORY=HOME/".local/state/orbit-settings/install-history"
 DESKTOP=HOME/".local/share/applications/orbit-settings.desktop"
-PAYLOAD=("orbit.py","studio.py","workspace_motion.py","presets/chandru.json","presets/widget-layout.json","presets/shell-extras.json",
+PAYLOAD=("orbit.py","studio.py","workspace_motion.py","overview.qml","screen_time.py","presets/chandru.json","presets/widget-layout.json","presets/shell-extras.json",
          "docs/caelestia-2.5.json","docs/MODULES.md","docs/STUDIO.md","LICENSE")
 DEST={name:APP/name for name in PAYLOAD+("orbit.png",)}|{"launcher":DESKTOP}
 def hashfile(p):
@@ -32,7 +32,8 @@ def preflight():
     for name in PAYLOAD:
         if not (ROOT/name).is_file():raise RuntimeError("Missing "+name+". Extract the whole project and retry.")
     env=dict(os.environ,QT_QPA_PLATFORM="offscreen",PYTHONDONTWRITEBYTECODE="1")
-    source="""import orbit as o
+    source="""import orbit as o, workspace_motion, screen_time
+assert workspace_motion.current(workspace_motion.render(o.MATERIAL_QML, 5)) == 5
 o.load_preset()
 o.Studio.start_routine=lambda self: None
 app=o.setup()

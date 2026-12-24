@@ -3,8 +3,8 @@
 import zipfile
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-files=[root/n for n in ('orbit.py','studio.py','workspace_motion.py','install.py','LICENSE','README.md','CONTRIBUTING.md','.gitignore')]
-for folder in ['tools','tests','docs','presets']:
+files=[root/n for n in ('orbit.py','studio.py','workspace_motion.py','overview.qml','screen_time.py','install.py','LICENSE','README.md','CONTRIBUTING.md','.gitignore')]
+for folder in ['tools','tests','docs','presets','integrations']:
     files.extend(sorted(p for p in (root/folder).iterdir() if p.is_file() and
                         not p.is_symlink() and p.suffix in {'.py','.in','.md','.png','.html','.json'}))
 main="""# SPDX-License-Identifier: GPL-3.0-only

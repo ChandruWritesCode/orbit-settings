@@ -464,6 +464,7 @@ LIVE_DEFAULTS = dict(enabled=False, video="", battery="", automatic=True, frame=
                      seconds=4, speed=1, blur=0.22, fade=650, freezeFade=1000, saver=False)
 LIVE_SERVICE = """pragma Singleton
 import QtQuick
+import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
@@ -476,7 +477,6 @@ Singleton {
     property bool asleep: false
     property bool preparing: false
     property bool tail: false
-    property real lastPosition: -1
     property string still: ""
     property real resumeAt: -1
     property int generation: 0
@@ -499,7 +499,7 @@ Singleton {
         extract.epoch=generation
         extract.at=Math.max(0,ms)
         extract.dest=dir+"/orbit-wall-"+(still.includes("orbit-wall-a.png") ? "b" : "a")+".png"
-        const file=(battery && options.alternate ? options.battery : options.video)
+        const file=clip.optimized || (battery && options.alternate ? options.battery : options.video)
         extract.command=["/usr/bin/ffmpeg","-nostdin","-v","error","-y","-protocol_whitelist","file",
             "-threads","4","-filter_threads","1","-ss",String(Math.max(0,ms-1)/1000),"-i",file,
             "-map","0:V:0","-an","-sn","-dn","-frames:v","1","-vf","scale='min(iw,3840)':-2",
@@ -528,13 +528,115 @@ Singleton {
             live.generation++
         }
     }
+    // One decoder per display. Only the video sink moves between surfaces.
+    property var channels: ({})
+    function attach(key, output, lockView) {
+        const player = channels[key] || channel.createObject(live)
+        channels[key] = player
+        if (lockView) player.secureOutput = output
+        else player.desktop = output
+        return player
+    }
+    function detach(key, output) {
+        const player = channels[key]
+        if (!player) return
+        if (player.desktop === output) player.desktop = null
+        if (player.secureOutput === output) player.secureOutput = null
+        if (!player.desktop && !player.secureOutput) {
+            delete channels[key]
+            player.destroy()
+        }
+    }
+    Component {
+        id: channel
+        MediaPlayer {
+            id: movie
+            property var desktop: null
+            property var secureOutput: null
+            property bool loaded: false
+            property real motion: 1
+            property bool holding: false
+            readonly property bool running: live.awake && (live.locked || live.preparing || live.tail)
+            videoOutput: live.locked && !live.preparing ? (secureOutput || desktop) : (desktop || secureOutput)
+            source: live.awake ? live.clip.url : ""
+            loops: MediaPlayer.Infinite
+            playbackRate: (live.options.speed ?? 1) * motion
+            function syncPlayback() {
+                if (!loaded || !live.awake) return
+                if (running) {
+                    coast.stop()
+                    motion = 1
+                    holding = false
+                    if (!playing) play()
+                } else if (!holding) {
+                    pause()
+                    if (seekable && live.automatic && live.resumeAt < 0)
+                        position = live.startAt
+                }
+            }
+            function freezePoint(ms) {
+                const at = position >= duration ? 0 : position
+                holding = true
+                if (ms > 0) {
+                    coast.duration = ms
+                    coast.restart()
+                } else pause()
+                return at
+            }
+            function finishFreeze() {
+                holding = false
+                if (!running && loaded) {
+                    pause()
+                    if (seekable && live.resumeAt >= 0 && Math.abs(position-live.resumeAt)>45)
+                        position = live.resumeAt
+                }
+            }
+            property NumberAnimation coastAnimation: NumberAnimation {
+                id: coast
+                target: movie
+                property: "motion"
+                to: 0.15
+                easing.type: Easing.OutCubic
+            }
+            onSourceChanged: {
+                loaded = false
+                holding = false
+                coast.stop()
+                motion = 1
+            }
+            onMediaStatusChanged: {
+                if (mediaStatus === MediaPlayer.LoadedMedia && !loaded) {
+                    loaded = true
+                    activeAudioTrack = -1
+                    if (seekable) position = live.startAt
+                    syncPlayback()
+                }
+            }
+            property Timer rewindStill: Timer {
+                interval: Math.max(1, live.fade)
+                running: movie.loaded && !movie.running && !live.automatic
+                onTriggered: if (movie.seekable) movie.position = live.startAt
+            }
+            property Connections settingsChanges: Connections {
+                target: live
+                function onStartAtChanged() {
+                    if (movie.loaded && !movie.running && !movie.holding && movie.seekable)
+                        movie.position = live.startAt
+                }
+            }
+            onRunningChanged: Qt.callLater(syncPlayback)
+            onErrorOccurred: {
+                loaded = false
+                console.warn("Orbit wallpaper", errorString)
+            }
+        }
+    }
     function reset() {
         generation++
         if (extract.running) extract.running=false
         settle.stop()
         preparing=false
         tail=false
-        lastPosition=-1
     }
     function prepare() {
         if (locked && awake && (automatic || tailMs>0)) preparing=true
@@ -584,103 +686,70 @@ import qs.services
 Item {
     id: scene
     property bool lockView: false
+    property string registered: ""
+    property var movie: null
+    readonly property string displayKey: "output:" + (Window.window?.screen?.name ?? "")
+    function registerOutput() {
+        if (registered === displayKey) return
+        if (registered) OrbitLive.detach(registered, output)
+        registered = displayKey
+        movie = OrbitLive.attach(registered, output, lockView)
+    }
+    Component.onCompleted: registerOutput()
+    onDisplayKeyChanged: if (registered) registerOutput()
+    Component.onDestruction: if (registered) OrbitLive.detach(registered, output)
     property bool capturing: false
     property int blendMs: 0
-    property int ticket: -1
-    function cancelCapture() {
-        ticket=-1
-        capturing=false
+    function finish() {
+        if (!capturing) return
         watchdog.stop()
+        capturing = false
+        movie?.finishFreeze()
     }
-    function takeStill() {
-        if (!capturing || !film.item?.ready || ticket!==OrbitLive.generation) return
-        OrbitLive.capture(film.item.freezePoint(blendMs))
-    }
-    Timer { id: watchdog; interval: 5300; onTriggered: scene.cancelCapture() }
+    Timer { id: watchdog; interval: 5300; onTriggered: scene.finish() }
     Connections {
         target: OrbitLive
         function onGenerationChanged() {
-            if (OrbitLive.locked || !OrbitLive.awake) scene.blendMs=0
-            scene.cancelCapture()
+            if (OrbitLive.locked || !OrbitLive.awake) scene.blendMs = 0
+            scene.finish()
         }
         function onFreeze() {
-            if (scene.lockView || !scene.visible || !film.item) return
-            scene.blendMs=OrbitLive.tailMs>0 ? Math.max(0,OrbitLive.options.freezeFade ?? 1000) : 0
-            scene.ticket=OrbitLive.generation
-            scene.capturing=true
+            if (scene.lockView || !scene.visible || !scene.movie?.loaded) return
+            scene.blendMs = OrbitLive.tailMs > 0 ? Math.max(0, OrbitLive.options.freezeFade ?? 1000) : 0
+            scene.capturing = true
             watchdog.restart()
-            scene.takeStill()
+            OrbitLive.capture(scene.movie.freezePoint(scene.blendMs))
         }
+        function onClipIdChanged() { output.ready = false; output.clearOutput() }
     }
-    readonly property bool playNow: OrbitLive.awake && (lockView ? OrbitLive.locked :
-        (OrbitLive.preparing || OrbitLive.tail))
     Image {
         anchors.fill: parent
         source: OrbitLive.poster
-        asynchronous: !OrbitLive.still
+        asynchronous: scene.lockView || !OrbitLive.still
+        retainWhileLoading: true
         cache: !OrbitLive.still
         fillMode: Image.PreserveAspectCrop
     }
-    Loader {
-        id: film
+    VideoOutput {
+        id: output
         anchors.fill: parent
-        active: OrbitLive.awake && (scene.playNow || scene.capturing || opacity>0)
-        opacity: (scene.playNow || scene.capturing) && item?.ready ? 1 : 0
+        property bool ready: false
+        readonly property bool showVideo: OrbitLive.awake && ready && scene.movie?.loaded &&
+            (scene.lockView ? OrbitLive.locked : (OrbitLive.preparing || OrbitLive.tail || scene.capturing))
+        opacity: showVideo ? 1 : 0
+        endOfStreamPolicy: VideoOutput.KeepLastFrame
+        fillMode: VideoOutput.PreserveAspectCrop
         Behavior on opacity {
             NumberAnimation {
-                duration: scene.playNow ? 120 : (OrbitLive.automatic ? scene.blendMs : OrbitLive.fade)
+                duration: output.showVideo || !OrbitLive.awake || OrbitLive.locked ? 0 :
+                          (OrbitLive.automatic ? scene.blendMs : OrbitLive.fade)
                 easing.type: Easing.InOutSine
             }
         }
-        sourceComponent: VideoOutput {
-            id: output
-            property bool ready: false
-            property real motion: 1
-            NumberAnimation {
-                id: coast
-                target: output
-                property: "motion"
-                to: 0.15
-                easing.type: Easing.OutCubic
-            }
-            function freezePoint(ms) {
-                // Sample the endpoint once. Keep moving over it while the still
-                // loads, then let the opacity transition unload this player.
-                const at=player.position>=player.duration ? 0 : player.position
-                if (ms>0) {
-                    coast.duration=ms
-                    coast.restart()
-                } else player.pause()
-                return at
-            }
-            onReadyChanged: if (ready && scene.capturing) Qt.callLater(scene.takeStill)
-            fillMode: VideoOutput.PreserveAspectCrop
-            MediaPlayer {
-                id: player
-                videoOutput: output
-                loops: MediaPlayer.Infinite
-                source: OrbitLive.clip?.url ?? ""
-                playbackRate: (OrbitLive.options.speed ?? 1)*output.motion
-                onSourceChanged: output.ready=false
-                onMediaStatusChanged: {
-                    if (mediaStatus===MediaPlayer.LoadedMedia) {
-                        activeAudioTrack=-1
-                        const start=scene.lockView || OrbitLive.lastPosition<0 ?
-                            OrbitLive.startAt : OrbitLive.lastPosition
-                        if (seekable) position=start
-                        play()
-                    }
-                }
-                onPositionChanged: {
-                    if (scene.lockView && player.playing) OrbitLive.lastPosition=player.position
-                }
-                onErrorOccurred: output.ready=false
-            }
-            Connections {
-                target: output.videoSink
-                function onVideoFrameChanged() {
-                    if (player.hasVideo && player.error===MediaPlayer.NoError) output.ready=true
-                }
+        Connections {
+            target: output.videoSink
+            function onVideoFrameChanged() {
+                if (scene.movie?.hasVideo && scene.movie.videoOutput === output) output.ready = true
             }
         }
     }
@@ -727,12 +796,82 @@ def live_frame(path, percent, preview=False):
                 poster=QUrl.fromLocalFile(str(poster)).toString(), start=round(moment * 1000))
 
 
+def orbit_encode(args, name):
+    """Keep the settings window responsive while FFmpeg works."""
+    if not isinstance(QApplication.instance(), QApplication):
+        print(f"Optimizing {name}…", flush=True)
+        result = subprocess.run(args, capture_output=True)
+        check(not result.returncode, result.stderr.decode(errors="replace")[-800:])
+        return
+    dialog = QProgressDialog(f"Optimizing {name} for smooth locking…", "Cancel", 0, 0,
+                             QApplication.activeWindow())
+    dialog.setWindowModality(Qt.WindowModality.ApplicationModal)
+    dialog.setMinimumDuration(0)
+    proc = QProcess()
+    loop = QEventLoop()
+    proc.finished.connect(loop.quit)
+    proc.errorOccurred.connect(loop.quit)
+    dialog.canceled.connect(proc.kill)
+    try:
+        dialog.show()
+        proc.start(args[0], args[1:])
+        if proc.state() != QProcess.ProcessState.NotRunning:
+            loop.exec()
+        check(not dialog.wasCanceled(), "Optimization cancelled. Wallpaper unchanged.")
+        check(proc.error() == QProcess.ProcessError.UnknownError and proc.exitCode() == 0,
+              bytes(proc.readAllStandardError()).decode(errors="replace")[-800:] or proc.errorString())
+    finally:
+        if proc.state() != QProcess.ProcessState.NotRunning:
+            proc.kill()
+            proc.waitForFinished()
+        dialog.close()
+        dialog.deleteLater()
+
+
+def orbit_proxy(source):
+    import hashlib
+    path, duration = live_video(source)
+    def identity():
+        st = path.stat()
+        return f"orbit-v1-1920x1200|{path}|{st.st_size}|{st.st_mtime_ns}"
+    original = identity()
+    folder = STATE / "live" / "optimized"
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / (hashlib.sha256(original.encode()).hexdigest() + ".mp4")
+    def valid(file):
+        try:
+            return file.is_file() and abs(live_video(file)[1] - duration) <= max(.25, duration*.001)
+        except (ValueError, OSError, subprocess.SubprocessError):
+            return False
+    if valid(target):
+        return target
+    # Centre crop as PreserveAspectCrop does on the 16:10 panel. Never enlarge small clips.
+    scale = ("scale=w='min(1920,iw)':h='min(1200,ih)':force_original_aspect_ratio=increase:"
+             "force_divisible_by=2:reset_sar=1,crop='min(1920,iw)':'min(1200,ih)',format=yuv420p")
+    with tempfile.TemporaryDirectory(dir=folder) as temp:
+        dest = Path(temp) / "video.mp4"
+        orbit_encode(["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
+                      "-threads", "4", "-filter_threads", "2", "-i", str(path),
+                      "-map", "0:V:0", "-an", "-sn", "-dn", "-map_metadata", "-1",
+                      "-map_chapters", "-1", "-vf", scale, "-c:v", "libx264", "-threads", "4",
+                      "-preset", "veryfast", "-crf", "17", "-force_key_frames", "expr:gte(t,n_forced*0.5)",
+                      "-movflags", "+faststart", str(dest)], path.name)
+        check(identity() == original and valid(dest), "Video changed or conversion was incomplete. Please retry.")
+        os.replace(dest, target)
+    return target
+
+
+def orbit_clip(source, percent):
+    path = orbit_proxy(source)
+    return live_frame(path, percent) | {"optimized": str(path)}
+
+
 def live_json(settings):
     data = dict(settings)
     if data["enabled"]:
-        data["main"] = live_frame(data["video"], data["frame"])
+        data["main"] = orbit_clip(data["video"], data["frame"])
         if data["battery"]:
-            data["alternate"] = live_frame(data["battery"], data["batteryFrame"])
+            data["alternate"] = orbit_clip(data["battery"], data["batteryFrame"])
     return json.dumps(data, indent=2) + "\n"
 
 
@@ -834,7 +973,7 @@ def live_plan(undo=False):
                  "components/OrbitScene.qml": "ecf251238faceb7b9bb09706532ad2eeedf2476a609903f424d2763ac2bccd2d"}
         previous_scene = "83e1f1b7324d599d1603a1aab08fcd034605011b2ab4306e822686733578308c"
         check(before[file] in (None, body) or hashlib.sha256(before[file].encode()).hexdigest() in
-              {prior[name], previous_scene if name.endswith("OrbitScene.qml") else prior[name]},
+              {"055d08f72abf70e40ad400e24b74988d66c8fc8297dca2f52c965284619d392c", "c2de3e74b5589330c4c05a0e40bb292a89545fa474099e50fee41345e6ad12f4", prior[name], previous_scene if name.endswith("OrbitScene.qml") else prior[name]},
               f"Local edits in {file}. Nothing replaced.")
         after[file] = None if undo else body
     with tempfile.TemporaryDirectory() as temp:
@@ -867,6 +1006,10 @@ def install_live(undo=False, dry=False):
         return
     config = CFG / LIVE_FILE
     check(not config.is_symlink(), "Wallpaper settings are linked. Kept your file.")
+    if not undo and config.exists():
+        before[config] = config.read_text()
+        current = json.loads(before[config])
+        after[config] = live_json(LIVE_DEFAULTS | current) if current.get("enabled") else before[config]
     if not undo and not config.exists():
         sample = STATE / "live/Jade.mp4"
         if not sample.exists():
@@ -1456,7 +1599,7 @@ tune("overviewRows", "Visible rows", (1, 5, 1, ""), "overview",
 tune("overviewWall", "Wallpaper opacity", (0, 1, 0.01, "%"), "overview",
      r"opacity: root.surfaceAlpha<1 \? ([\d.]+) : 0", "When translucent panels are enabled")
 tune("overviewDelay", "Extra entry time", (0, 400, 5, " ms"), "overview",
-     r'property: "reveal"; to: 1; duration: CS.Tokens.anim.durations.expressiveFastSpatial\+(\d+)')
+     r'property: "reveal"; to: 1; (?:easing.type: Easing.Linear; )?duration: CS.Tokens.anim.durations.expressiveFastSpatial\+(\d+)')
 tune("overviewScroll", "Wheel threshold", (15, 240, 5, ""), "overview",
      r"Math.abs\(dx\)>=(\d+)", "For both rows and window cards", 1, ("overview", r"Math.abs\(dy\)>=(\d+)"))
 tune("overviewEdge", "Drag to next row after", (120, 1200, 10, " ms"), "overview",
@@ -3884,6 +4027,7 @@ class Orbit(QMainWindow):
         if "live.enabled" not in self.current:
             self.list.addWidget(label("Install the wallpaper module with orbit.py --dynamic to enable these controls.", muted, True))
             return
+        self.list.addWidget(label("Smooth playback • Orbit caches silent copies up to 1920 × 1200 with keyframes every half second. Lock and desktop share playback. Originals stay untouched.", muted, True))
         picture = QLabel("Choose a video to preview your still frame")
         picture.setAlignment(Qt.AlignmentFlag.AlignCenter)
         picture.setFixedHeight(202)
