@@ -2,13 +2,15 @@
 
 A graphical editor for [Caelestia Shell](https://github.com/caelestia-dots/shell) and the [Hyprland Lua dotfiles](https://github.com/caelestia-dots/caelestia). Tune scrolling, switch between windows by icon, and see where your screen time goes. Review staged edits before applying them and restore earlier settings from local snapshots.
 
-[Install](#install-on-linux) · [Update](#update-or-roll-back) · [Desktop guide](docs/DESKTOP.md) · [Troubleshooting](docs/USAGE.md#troubleshooting) · [Contribute](CONTRIBUTING.md)
+[Install](#install-on-linux) · [Import desktop](#import-chandrus-desktop) · [Update](#update-or-roll-back) · [Desktop guide](docs/DESKTOP.md) · [Troubleshooting](docs/USAGE.md#troubleshooting) · [Contribute](CONTRIBUTING.md)
 
 ![Orbit Studio with profile, recovery and desktop controls](docs/studio.png)
 
 **Preview build for existing Caelestia installations.** The reference setup uses Fedora 45, Caelestia Shell 2.5.0, CLI 1.1.3 and Hyprland 0.57.2. The installer adds the editor and launcher to your account. It leaves your shell configuration, shortcuts and tracking preferences alone.
 
 ## What’s new
+
+The **Animations** page includes window, workspace, shell and widget motion controls. **Battery care** adds an 80% charge limit switch on supported ASUS laptops.
 
 | Feature | Where to start |
 |---|---|
@@ -57,7 +59,31 @@ If you downloaded the source ZIP, extract it and run the last two commands insid
 
 Orbit targets the Caelestia 2.5 configuration layout. Distribution support depends on compatible versions and paths. Packaged or read-only shell trees can use JSON settings. Optional QML patches require matching writable user files under `~/.config/quickshell/caelestia`. See [dependencies and paths](docs/USAGE.md#dependencies).
 
-To try the editor without installing it, run `python3 orbit.py --shell-only`. Shell-only mode exposes 68 direct JSON controls. Orbit automatically enables additional pages when it finds the [expected Lua files](docs/USAGE.md#configuration-detection). Available fields depend on your installed modules. The Studio catalogue overlaps these controls.
+To try the editor without installing it, run `python3 orbit.py --shell-only`. Shell-only mode exposes 69 direct JSON controls. Orbit automatically enables additional pages when it finds the [expected Lua files](docs/USAGE.md#configuration-detection). Available fields depend on your installed modules. The Studio catalogue overlaps these controls.
+
+## Import Chandru’s desktop
+
+Install Orbit, then open **Studio → Profiles & recovery → Chandru’s desktop**. Choose **Preview**, read the affected paths and select **Import desktop**. Confirm only after saving your work. Log out and back in. Run `~/.local/bin/dwc` to edit the widget layout.
+
+The import targets Caelestia Shell 2.5 and Hyprland with Lua configuration and scrolling support. The reference is Hyprland 0.57.2. Preview runs the installed compositor’s configuration check in a temporary home. Quickshell requires compatible Caelestia plugins and a working shell tree, normally under `/etc/xdg/quickshell/caelestia`. Use standard user directories on one filesystem. Symlinked parent directories are unsupported.
+
+- The import installs executable Lua, Python and shell code. Read the [importer](desktop_import.py) before applying. It replaces the user Quickshell folders for Caelestia, desktop-widget-control and orbit-overview as units. It merges shell preferences, replaces the listed Lua files and installs the dashboard, DWC editor, ten-widget layout, palette, lock wallpaper effects, gestures, window memory, shortcuts and Orbit Pad. Hyprland can reload during installation.
+- The importer keeps existing Lua input, environment and startup modules when present. A custom startup module must still launch Caelestia. Existing HyprMod monitor blocks under the standard marker are retained. Check your shortcuts, keyboard layout and monitor configuration before ending the session.
+- Screen Time is opt-in. Checking the box starts local recording of app identifiers and time totals when the shell starts. Restore does not erase usage history. The usage widget can query a locally signed-in Codex CLI. Set your own GitHub username, weather location and timetable in DWC. Pick your own wallpaper, GIFs and live video in Orbit.
+- Phone actions require GSConnect and your own pairing. Android mirroring needs ADB and scrcpy. For device verification, set `ORBIT_PHONE_MODEL` in the shell environment to its exact Android model. Orbit Pad requires evdev, GTK layer shell and permission to use the input device. The importer leaves device permissions alone. The 80% charge switch requires supported ASUS hardware and asusctl.
+- The widget layout was designed at 1920 × 1200. Adjust it for other displays. Authentication, battery limits, HDR modes, system packages, personal media, paired-device state and private histories are outside the import.
+
+### Restore the desktop
+
+Select **Restore previous desktop** in the same dialog. If Orbit cannot start, run the following as the same user from a terminal or TTY, then log out and back in.
+
+```bash
+python3 ~/.local/share/orbit-settings/desktop_import.py --restore
+```
+
+Backups are in `~/.local/state/orbit-desktop/`. The `before` folder holds the prior files. Restore moves the imported versions and any later edits into `after`. Restore the desktop before rolling back the editor if you need both.
+
+The desktop includes modified [Caelestia Shell](https://github.com/caelestia-dots/shell) and [Caelestia dotfiles](https://github.com/caelestia-dots/caelestia) sources under GPLv3, plus a modified [Desktop Widget Control](https://github.com/lunanoir21/desktop-widget-control/tree/3f2f304dc15bb79ca2e0dc0409f4d056ae268e55) with its MIT notice and OFL font licenses. Orbit’s changes cover desktop motion, visual styling, device integrations and the additional widgets.
 
 ## First edit
 

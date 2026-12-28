@@ -11,6 +11,9 @@ HISTORY=HOME/".local/state/orbit-settings/install-history"
 DESKTOP=HOME/".local/share/applications/orbit-settings.desktop"
 PAYLOAD=("orbit.py","orbit_platform.py","studio.py","workspace_motion.py","overview.qml","screen_time.py","presets/chandru.json","presets/widget-layout.json","presets/shell-extras.json",
          "docs/caelestia-2.5.json","docs/MODULES.md","docs/STUDIO.md","LICENSE")
+from desktop_import import files as desktop_files
+PAYLOAD += ("desktop_import.py", "desktop.json") + tuple(
+    str(source.relative_to(ROOT)) for _, source in desktop_files())
 DEST={name:APP/name for name in PAYLOAD+("orbit.png",)}|{"launcher":DESKTOP}
 def hashfile(p):
     return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None

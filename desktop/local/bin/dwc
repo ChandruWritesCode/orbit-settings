@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Caelestia DWC launcher
+set -eu
+if [[ ${1:-} == start ]]; then exec qs -n -d -c desktop-widget-control; fi
+if ! qs ipc -c desktop-widget-control show >/dev/null 2>&1; then
+ qs -n -d -c desktop-widget-control
+ sleep 1
+fi
+if [[ $# == 0 ]]; then set -- toggle; fi
+exec qs ipc -c desktop-widget-control call desktopWidgets "$@"

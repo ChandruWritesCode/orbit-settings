@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "theme": "phosphor",
+  "materialGlass": false,
+  "expressive": true,
+  "look": "glass",
+  "language": "en",
+  "cell": 48,
+  "onboarded": true,
+  "widgets": [
+    {
+      "id": "media-1",
+      "type": "media",
+      "size": "M",
+      "x": 16,
+      "y": 21,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "look": "scope",
+        "player": "",
+        "viz": "wave",
+        "art": true,
+        "progress": true,
+        "color": "primary"
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": false,
+        "border": false
+      }
+    },
+    {
+      "id": "github-profile-1",
+      "type": "github-profile",
+      "size": "L",
+      "x": 0,
+      "y": 17,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "graph": true,
+        "languages": true,
+        "repoSort": "stars",
+        "forks": true,
+        "avatar": true,
+        "login": false,
+        "refresh": 30,
+        "color": "primary",
+        "color2": "secondary"
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      }
+    },
+    {
+      "id": "calendar-1",
+      "type": "calendar",
+      "size": "M",
+      "x": 32,
+      "y": 21,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "firstDay": "mon",
+        "weeks": false,
+        "color": "primary"
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      }
+    },
+    {
+      "id": "pomodoro-1",
+      "type": "pomodoro",
+      "size": "M",
+      "x": 0,
+      "y": 0,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "focus": 25,
+        "rest": 5,
+        "notify": true,
+        "color": "primary"
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      }
+    },
+    {
+      "id": "battery-power-1",
+      "type": "battery-power",
+      "size": "M",
+      "x": 32,
+      "y": 0,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "color": "primary"
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      }
+    },
+    {
+      "id": "ram-ring-1",
+      "type": "ram-ring",
+      "size": "S",
+      "x": 32,
+      "y": 13,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "swap": true,
+        "interval": 2,
+        "label": true,
+        "color": "primary"
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      }
+    },
+    {
+      "id": "weather-1",
+      "type": "weather",
+      "size": "S",
+      "x": 36,
+      "y": 13,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "city": "",
+        "units": "metric",
+        "forecast": true,
+        "color": "primary"
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false
+      }
+    },
+    {
+      "id": "usage-limits-1",
+      "type": "usage-limits",
+      "size": "M",
+      "x": 0,
+      "y": 13,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "look": "rings",
+        "show": "codex",
+        "warn": 90,
+        "claudeApi": false,
+        "color": "primary",
+        "color2": "secondary"
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false,
+        "shape": "auto",
+        "stroke": 0.5,
+        "shade": "primary",
+        "faceChoice": "auto",
+        "boldness": 0,
+        "densityScale": 100,
+        "motion": "lift",
+        "speedPct": 100,
+        "slowSeconds": 0,
+        "eco": true,
+        "tap": "native"
+      }
+    },
+    {
+      "id": "pixel-classes-1",
+      "type": "pixel-classes",
+      "size": "M",
+      "x": 32,
+      "y": 17,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "color": "primary",
+        "lines": "",
+        "variant": "auto",
+        "details": true,
+        "titleOn": true,
+        "refresh": 0
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 16,
+        "padding": 14,
+        "shadow": true,
+        "border": false,
+        "shape": "auto",
+        "stroke": 1,
+        "shade": "primary",
+        "faceChoice": "auto",
+        "boldness": 0,
+        "densityScale": 100,
+        "motion": "lift",
+        "speedPct": 100,
+        "slowSeconds": 0,
+        "eco": true,
+        "tap": "native"
+      }
+    },
+    {
+      "id": "clock-led-1",
+      "type": "clock-led",
+      "size": "M",
+      "x": 16,
+      "y": 0,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "design": "classic",
+        "ringOf": "seconds",
+        "format": "24",
+        "seconds": false,
+        "date": "short",
+        "color": "primary"
+      },
+      "st": {
+        "family": "auto",
+        "background": true,
+        "bgOpacity": 0.85,
+        "radius": 32,
+        "padding": 14,
+        "shadow": true,
+        "border": false,
+        "shape": "auto",
+        "stroke": 1,
+        "shade": "primary",
+        "faceChoice": "auto",
+        "boldness": 0,
+        "densityScale": 100,
+        "motion": "lift",
+        "speedPct": 100,
+        "slowSeconds": 0,
+        "eco": true,
+        "tap": "native"
+      }
+    }
+  ]
+}

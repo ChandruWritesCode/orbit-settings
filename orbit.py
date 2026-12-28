@@ -245,9 +245,9 @@ group = "Keyboard"
 add("input.repeat_delay", "Key repeat delay", 250, (150, 900, 10, " ms"))
 add("input.repeat_rate", "Key repeat rate", 35, (5, 65, 1, " /s"))
 add("input.numlock_by_default", "Num Lock on startup", False)
-page("Motion", "media-playback-start", "Transitions on AC and battery power")
+page("Animations", "media-playback-start", "Window, workspace, shell and widget motion")
 group = "Transitions"
-add("animations.enabled", "Enable animations", True)
+add("animations.enabled", "Hyprland animations", True)
 add("duration", "Window and workspace duration", 3, (1, 10, 0.5, "ds"), "One unit equals 100 ms")
 add(
     "curve",
@@ -1759,9 +1759,9 @@ for asset_key, (asset_title, asset_default, animated, asset_hint) in ASSET_FIELD
 page("Studio", "preferences-system", "Advanced settings, profiles, widgets and device tools")
 page("Presets", "preferences-desktop-theme", "Choose which parts of a desktop setup to try")
 ORDER = {
-    "DESKTOP": ["Studio","Presets", "Appearance", "Images & GIFs", "Live wallpaper", "Wallpaper colours", "Windows", "Scrolling", "Workspaces"],
+    "DESKTOP": ["Studio","Presets", "Appearance", "Animations", "Images & GIFs", "Live wallpaper", "Wallpaper colours", "Windows", "Scrolling", "Workspaces"],
     "INPUT": ["Touchpad", "Gestures", "Mouse & keys", "Shortcuts"],
-    "EXPERIENCE": ["Motion", "Panels", "Dashboard", "Widgets", "Phone", "Launcher"],
+    "EXPERIENCE": ["Panels", "Dashboard", "Widgets", "Phone", "Launcher"],
     "SYSTEM": ["Display & power", "Apps & startup", "Backups"],
 }
 pages = {name: pages[name] for names in ORDER.values() for name in names}
@@ -1782,6 +1782,95 @@ for k, (section, category, title, d, ctrl, hint) in list(fields.items()):
         ctrl.append("orbitFinger")
     fields[k] = (section, category, title, d, ctrl, hint)
 
+
+# Orbit charge and animation controls
+FX_CURVES={"custom":"Custom Bézier","standard":"Standard","specialWorkSwitch":"Smooth","emphasizedDecel":"Ease out","emphasizedAccel":"Ease in","orbitFinger":"Swipe","default":"Hyprland default"}
+FX_WINDOWS={"auto":"Default","slide":"Slide","popin 85%":"Pop in · 85%","popin 60%":"Pop in · 60%"}
+FX_WS={"slide":"Horizontal","slidevert":"Vertical","slidevert 15%":"Short vertical","slide 15%":"Short horizontal","fade":"Fade","slidefade":"Slide and fade","slidefadevert":"Vertical and fade"}
+FX_LAYERS={"slide":"Slide","popin 80%":"Pop in","fade":"Fade"}
+FX_SPEC=[
+    ("windowsIn","Open windows",405,200,"specialWorkSwitch",FX_WINDOWS,"auto"),
+    ("windowsOut","Close windows",405,200,"specialWorkSwitch",FX_WINDOWS,"auto"),
+    ("windowsMove","Move and snap",405,200,"specialWorkSwitch",None,None),
+    ("workspaces","Switch workspaces",320,250,"orbitFinger",FX_WS,"slide"),
+    ("specialWorkspace","Special workspaces",400,400,"specialWorkSwitch",FX_WS,"slidevert 15%"),
+    ("layersIn","Open panels",500,500,"emphasizedDecel",FX_LAYERS,"slide"),
+    ("layersOut","Close panels",400,400,"emphasizedAccel",FX_LAYERS,"slide"),
+    ("fadeLayers","Panel fade",500,500,"standard",None,None),
+    ("border","Window borders",600,600,"standard",None,None),
+    ("fadeDim","Inactive window dimming",600,600,"standard",None,None),
+    ("fadeIn","Window fade in",600,600,"standard",None,None),
+    ("fadeOut","Window fade out",600,600,"standard",None,None),
+    ("fadeSwitch","Focus fade",600,600,"standard",None,None),
+]
+pg="Animations"
+group="General"
+add("j.appearance.anim.durations.scale","Caelestia duration scale",1.0,(0.1,3,0.05,"×"),"Lower values make shell animations faster.")
+for leaf,group,ac,bat,ease,styles,style in FX_SPEC:
+    prefix="fx."+leaf+"."
+    add(prefix+"on",group,leaf not in {"fadeIn","fadeOut","fadeSwitch"})
+    if styles: add(prefix+"style","Transition style",style,styles)
+    add(prefix+"ac","Plugged in",ac,(10,2000,5," ms"))
+    add(prefix+"bat","On battery",bat,(10,2000,5," ms"))
+    add(prefix+"curve","Easing",ease,FX_CURVES)
+    for point,initial in zip(("x1","y1","x2","y2"),(.2,0.,.1,1.)):
+        add(prefix+point,"Bézier "+point.upper(),initial,(0,1,.01,"") if point[0]=="x" else (-1,2,.01,""))
+FX_DEFAULT={k:f[3] for k,f in fields.items() if k.startswith("fx.")}
+FX_HEADER="-- Orbit transition controls "
+FX_END="-- End transition controls"
+def fx_read(text):
+    if FX_HEADER not in text:return {}
+    line=text.split(FX_HEADER,1)[1].splitlines()[0]
+    parsed=json.loads(line)
+    check(isinstance(parsed,dict) and parsed.keys()<=FX_DEFAULT.keys(),"Unsupported transition data.")
+    return parsed
+
+def fx_block(data):
+    rows=[]
+    curves=[]
+    for k,default in FX_DEFAULT.items():
+        v=data[k]
+        ctrl=fields[k][4]
+        if ctrl is None:check(type(v)==bool,"Invalid transition toggle")
+        elif isinstance(ctrl,tuple):check(type(v) in (float,int) and ctrl[0]<=v<=ctrl[1],"Invalid duration")
+        else:check(v in ctrl,"Unknown animation choice")
+    for leaf,_,_,_,_,styles,_ in FX_SPEC:
+        k="fx."+leaf+"."
+        easing=data[k+"curve"]
+        if easing=="custom":
+            easing="orbitEase"+leaf
+            x,y,z,w=(data[k+n] for n in ("x1","y1","x2","y2"))
+            curves.append('hl.curve("'+easing+'",{type="bezier",points={{%s,%s},{%s,%s}}})'%(x,y,z,w))
+        row='    {leaf='+dump(leaf)+',enabled='+dump(data[k+'on'])+',ac='+str(data[k+'ac'])+',bat='+str(data[k+'bat'])+',bezier='+dump(easing)
+        if styles and data[k+'style']!='auto':row+=',style='+dump(data[k+'style'])
+        rows.append(row+'},')
+    return FX_HEADER+json.dumps(data,sort_keys=True,separators=(',',':'))+'\n'+'\n'.join(curves)+'\nlocal orbitTransitions={\n'+'\n'.join(rows)+"""
+}
+local orbitOnBattery=false
+local function orbitTransition(which)
+    for _,v in ipairs(orbitTransitions) do
+        if not which or v.leaf==which then
+            hl.animation({leaf=v.leaf,enabled=v.enabled,speed=(orbitOnBattery and v.bat or v.ac)/100,
+                          bezier=v.bezier,style=v.style})
+        end
+    end
+end
+"""+FX_END
+
+def fx_write(text,data):
+    block=fx_block(data)
+    if FX_HEADER in text:
+        return once(text,fx_block(fx_read(text)),block)
+    text=once(text,"local orbitWorkspaceSpeed =",block+"\nlocal orbitWorkspaceSpeed =")
+    text=once(text,"        tracking=on\n",'        if not on then orbitTransition("windowsMove") end\n        tracking=on\n')
+    text=once(text,'bezier="standard",style="slide"})\n    end\n    local function begin()', 'bezier="standard",style="slide"})\n        orbitTransition("workspaces")\n    end\n    local function begin()')
+    return once(text,' end\nend\npower()\nhl.on("window.active",power)',' end\n orbitOnBattery=bat\n orbitTransition()\nend\npower()\nhl.on("window.active",power)')
+
+CHARGE_LIMIT=Path("/sys/class/power_supply/BAT0/charge_control_end_threshold")
+ASUS_TOOL="/usr/bin/asusctl"
+def charge_now():
+    try:return int(CHARGE_LIMIT.read_text().strip())
+    except (OSError,ValueError):return None
 
 HELPERS = '''-- Orbit: follow the same workspace as Hyprland's layout dispatcher.
 local function orbitScrollWorkspace()
@@ -2553,8 +2642,12 @@ def values(raw):
     defaults = (CFG / "hypr/variables.lua").read_text()
     kb=keyboard_values(defaults,raw["v"])
     enabled=set(re.findall(r"vars\.(kb\w+)",keyboard_source()))
+    motion=fx_read(u)
     res = {}
     for k, (_, _, _, d, _, _) in fields.items():
+        if k in FX_DEFAULT:
+            res[k]=motion.get(k,d)
+            continue
         if k==CUSTOM:
             if custom is None: continue
             v=custom
@@ -2659,7 +2752,7 @@ def render(raw, changes):
         check(allv.get("idle.lock",0) <= allv.get("idle.dpms off",float("inf")), "Choose a lock time no later than screen off.")
     for k, x in changes.items():
         val = dump(x)
-        if k==CUSTOM or is_custom(k, raw):
+        if k in FX_DEFAULT or k==CUSTOM or is_custom(k, raw):
             continue
         if k.startswith("j."):
             setat(j, k[2:], x)
@@ -2758,6 +2851,8 @@ def render(raw, changes):
     elif custom:
         if not out["u"].endswith("\n"): out["u"]+="\n"
         out["u"]+=custom
+    if changes.keys() & FX_DEFAULT.keys():
+        out["u"]=fx_write(out["u"],{k:allv[k] for k in FX_DEFAULT})
     got = values(out)
     for key, wanted in changes.items():
         check(got.get(key) == wanted, "Could not verify " + fields[key][2] + ". No changes saved.")
@@ -3231,7 +3326,9 @@ def number_control(parent, key, value, spec):
                      "min": (1 / 60, " min")}.get(unit, (1, unit))
     # Typed values can be more precise than a normal slider tick.
     decimals = 2 if unit == "×" or (unit == "" and step < 1) else 0
-    if unit == "ms" and step < 1000:
+    if unit=="ms" and fields[key][0] in ("Widgets","Workspaces","Wallpaper colours","Live wallpaper"):
+        scale,suffix=1," ms"
+    elif unit == "ms" and step < 1000:
         decimals = 1
     resolution = 10 ** decimals
     w, layout = box(gap=9)
@@ -3596,7 +3693,7 @@ PRESET_SHA = "626075b69c3c2c60a447802d92a846bf7e20fb8e254a9fdba7c0195c7002cebb"
 PREFERRED = {"ptyxis":"ptyxis --new-window", "nautilus":"nautilus --new-window",
              "zen":"flatpak run app.zen_browser.zen", "code":"code", "pavucontrol":"pavucontrol"}
 APP_IDS = {"obsidian":("Obsidian","md.obsidian.Obsidian.desktop"), "chatgpt":("ChatGPT","chatgpt.desktop")}
-SAFE_PAGES = {"Appearance", "Panels", "Launcher", "Dashboard", "Widgets", "Wallpaper colours", "Motion"}
+SAFE_PAGES = {"Appearance", "Panels", "Launcher", "Dashboard", "Widgets", "Wallpaper colours", "Animations"}
 
 def preset_file():
     return Path(__file__).resolve().parent / "presets/chandru.json"
@@ -3766,6 +3863,9 @@ class Orbit(QMainWindow):
         self.orig = values(self.raw)
         self.current = self.orig.copy()
         self.studio=Studio(self,sys.modules[__name__])
+        self.chargeJob=None
+        self.chargeRefresh=None
+        self.fxGroup="General"
         self.selected = "Presets"
         self.nav = {}
         self.preview = None
@@ -3880,6 +3980,10 @@ class Orbit(QMainWindow):
             prev.deleteLater()
         self.canvas, self.list = box(QVBoxLayout, (0, 10, 8, 8), 8)
         self.canvas.setObjectName("canvas")
+        self.chargeRefresh=None
+        capMatch=bool(q) and all(token in "battery charging charge cap limit threshold 80% 100% asus power" for token in q.split())
+        if capMatch or (not q and self.selected=="Display & power"):self.charge_panel()
+        if not q and self.selected=="Animations":self.animation_panel()
         if not q:
             self.tools()
         show_custom=q and not self.shell_only and (all(w in "shortcuts custom add shortcut launch app command keyboard" for w in q.split())
@@ -3888,6 +3992,13 @@ class Orbit(QMainWindow):
         show_directory=q and not self.shell_only and self.shortcut_directory(q)
         last = None
         for k, (pg, g, t, d, ctrl, hint) in fields.items():
+            if k.startswith("fx.") and k.rsplit(".",1)[1] in ("x1","y1","x2","y2") and self.current.get(k.rsplit(".",1)[0]+".curve")!="custom":continue
+            if k in ("duration","batduration","curve"):continue
+            if not q and self.selected=="Animations":
+                if k.startswith(("zoom","cascade")) or k in ("overviewDelay","tint.duration","live.fade","live.freezeFade","live.speed"):
+                    pg="Animations"
+                if self.fx_section(k)!=self.fxGroup:continue
+                if self.fxGroup=="Wallpaper & colours":g="Wallpaper & colours"
             if k==CUSTOM or pg=="Shortcuts" or ("+" in q and (show_directory or show_custom)): continue
             if k not in self.current:
                 continue
@@ -3928,7 +4039,7 @@ class Orbit(QMainWindow):
             term in "dashboard profile picture avatar face still image gif" for term in q.split()))
         if show_profile:
             self.profile_asset()
-        if q and not last and not show_custom and not show_directory and not show_profile:
+        if q and not capMatch and not last and not show_custom and not show_directory and not show_profile:
             self.list.addWidget(
                 label("No matching controls. Try “swipe”, “blur” or “lock”.", muted, True)
             )
@@ -4241,7 +4352,7 @@ class Orbit(QMainWindow):
         if k.startswith("j."):self.studio.pending.pop(k[2:],None)
         if k.startswith("tint.") and self.colourTimer:
             self.colourTimer.start()
-        if k == "live.automatic":
+        if k == "live.automatic" or (k.startswith("fx.") and k.endswith(".curve")):
             offset = self.scroll.verticalScrollBar().value()
             self.rebuild()
             self.scroll.verticalScrollBar().setValue(offset)
@@ -4332,6 +4443,10 @@ class Orbit(QMainWindow):
             self.warn(e)
 
     def closeEvent(self, e):
+        if self.chargeJob is not None:
+            self.note.setText("Waiting for charge limit verification…")
+            e.ignore()
+            return
         if self.process and self.process.state() != QProcess.ProcessState.NotRunning:
             self.note.setText("Wait for the current action to finish")
             e.ignore()
@@ -4738,6 +4853,133 @@ class Orbit(QMainWindow):
             return
         self.current[a], self.current[b] = self.current[b], self.current[a]
         self.rebuild()
+
+    def charge_panel(self):
+        self.heading("Battery care")
+        panel,layout=card()
+        line,row=box(margin=(0,12,0,12),gap=12)
+        names,n=box(QVBoxLayout,gap=4)
+        n.addWidget(label("Limit charging to 80%","font-weight:650;",True))
+        current=charge_now()
+        n.addWidget(label("Turn off to allow charging to 100%. Changes apply immediately, even before you press Apply.",muted,True))
+        status=label("",muted,True)
+        n.addWidget(status)
+        row.addWidget(names,1)
+        switch=Toggle(current==80)
+        switch.setObjectName("chargeLimit80")
+        switch.setAccessibleName("Limit battery charging to 80 percent")
+        row.addWidget(switch)
+        layout.addWidget(line)
+        self.list.addWidget(panel)
+        def refresh():
+            value=charge_now()
+            with QSignalBlocker(switch):switch.setChecked(value==80)
+            busy=getattr(self,"chargeJob",None) is not None
+            switch.setEnabled(not busy and value is not None and os.access(ASUS_TOOL,os.X_OK))
+            status.setText("Updating charge limit…" if busy else "Charge control unavailable" if not switch.isEnabled() else f"Current limit · {value}%")
+        self.chargeRefresh=refresh
+        refresh()
+        def setlimit(on):
+            target=80 if on else 100
+            if self.chargeJob is not None:return
+            job=QProcess(self)
+            self.chargeJob=job
+            refresh()
+            def finish(*args):
+                if self.chargeJob is not job:return
+                self.chargeJob=None
+                actual=charge_now()
+                if self.chargeRefresh:self.chargeRefresh()
+                err=bytes(job.readAllStandardError()).decode(errors="replace").strip()
+                job.deleteLater()
+                if actual!=target:
+                    self.warn(f"Could not verify the {target}% charge limit. "+(err[:260] or "Check that asusd is running and try again."))
+                else:self.note.setText(f"Charge limit verified at {target}%")
+            job.finished.connect(lambda *_:QTimer.singleShot(450,finish))
+            job.errorOccurred.connect(lambda e:finish() if e==QProcess.ProcessError.FailedToStart else None)
+            timer=QTimer(job)
+            timer.setSingleShot(True)
+            timer.timeout.connect(job.kill)
+            timer.start(10000)
+            job.start(ASUS_TOOL,["battery","limit",str(target)])
+        switch.clicked.connect(setlimit)
+
+    def animation_panel(self):
+        groups=["General"]+[row[1] for row in FX_SPEC]+["Workspace zoom","Workspace overview","Widget cascade","Wallpaper & colours"]
+        bar,b=box(gap=8)
+        choice=Choice()
+        choice.setObjectName("motionSection")
+        choice.setAccessibleName("Animation category")
+        choice.addItems(groups)
+        choice.setCurrentText(self.fxGroup)
+        def choose(name):
+            self.fxGroup=name
+            self.rebuild()
+        choice.currentTextChanged.connect(choose)
+        b.addWidget(choice,1)
+        def revert():
+            for k in self.current:
+                if self.fx_section(k)==self.fxGroup and (fields[k][0]=="Animations" or k.startswith(("zoom","cascade")) or k in ("overviewDelay","tint.duration","live.fade","live.freezeFade","live.speed")):self.current[k]=self.orig[k]
+            self.rebuild()
+        b.addWidget(button("Revert section",revert))
+        self.list.addWidget(bar)
+        for leaf,title,*_ in FX_SPEC:
+            if title!=self.fxGroup:continue
+            key="fx."+leaf+"."
+            sample,layout=card()
+            track=QFrame()
+            track.setFixedHeight(30)
+            track.setStyleSheet("background:#363342;border-radius:14px;")
+            dot=QLabel(track)
+            dot.setFixedSize(22,22)
+            dot.setStyleSheet("background:#c8baff;border-radius:11px;")
+            dot.move(4,4)
+            animation=QPropertyAnimation(dot,b"pos",track)
+            def play(supply):
+                v=self.current
+                curves={"standard":(.2,0,0,1),"orbitFinger":(.22,.75,.30,1),
+                    "emphasizedDecel":(.05,.7,.1,1),"emphasizedAccel":(.3,0,.8,.15),
+                    "specialWorkSwitch":(.05,.7,.1,1),"default":(.25,.1,.25,1),
+                    "custom":tuple(v[key+p] for p in ("x1","y1","x2","y2"))}
+                a,b,c,d=curves[v[key+"curve"]]
+                curve=QEasingCurve(QEasingCurve.Type.BezierSpline)
+                curve.addCubicBezierSegment(QPointF(a,b),QPointF(c,d),QPointF(1,1))
+                animation.stop()
+                animation.setEasingCurve(curve)
+                animation.setStartValue(QPoint(4,4))
+                animation.setEndValue(QPoint(track.width()-26,4))
+                animation.setDuration(int(v[key+supply]) if v[key+"on"] and v["animations.enabled"] else 0)
+                animation.start()
+            layout.addWidget(track)
+            line,r=box(margin=(0,4,0,7))
+            r.addWidget(label("Timing preview",muted,True),1)
+            r.addWidget(button("Plugged in",lambda:play("ac")))
+            r.addWidget(button("Battery",lambda:play("bat")))
+            layout.addWidget(line)
+            self.list.addWidget(sample)
+            break
+        if self.fxGroup=="General":
+            self.list.addWidget(label("Choose a transition above to adjust its style, easing and timing. The Hyprland switch controls compositor animations. Shell and widget effects have separate controls.",muted,True))
+            def preset(factor):
+                for k,v in FX_DEFAULT.items():
+                    if k in self.current and k.endswith((".ac",".bat")):self.current[k]=round(v*factor)
+                self.current["animations.enabled"]=True
+                self.rebuild()
+            self.row(("Original timing",lambda:preset(1)),("Faster",lambda:preset(.75)),("Slower",lambda:preset(1.25)))
+        if self.fxGroup=="Workspace overview":
+            self.row(("Choose overview icon motion",self.studio.guard(self.studio.workspace_motion)),)
+        if self.fxGroup=="Widget cascade":
+            self.list.addWidget(label("Set delay and duration to zero for instant entry. Hidden widgets keep their existing sleep rules.",muted,True))
+        if self.fxGroup in ("Window fade in","Window fade out","Focus fade"):
+            self.list.addWidget(label("Off by default to keep windows opaque throughout the transition.",muted,True))
+
+    def fx_section(self,k):
+        if k.startswith("fx."):return fields[k][1]
+        if k.startswith("cascade"):return "Widget cascade"
+        if k.startswith("zoom"):return "Workspace zoom"
+        if k=="overviewDelay":return "Workspace overview"
+        if k.startswith(("live.","tint.")):return "Wallpaper & colours"
+        return "General"
 
     def tools(self):
         pg = self.selected
@@ -6510,6 +6752,15 @@ def install():
     source=Path(__file__).resolve().parent
     for name in ("studio.py","orbit_platform.py","workspace_motion.py","screen_time.py","overview.qml","presets/widget-layout.json","presets/shell-extras.json","docs/caelestia-2.5.json","docs/MODULES.md"):
         atomic(APP/name,(source/name).read_text())
+    from desktop_import import files as desktop_files
+    for name in ("desktop_import.py", "desktop.json"):
+        atomic(APP/name, (source/name).read_text())
+    for _, src in desktop_files():
+        dest = APP / src.relative_to(source)
+        if src != dest:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            check(not dest.is_symlink(), "Linked desktop file")
+            shutil.copyfile(src, dest)
     atomic(APP/"presets/chandru.json",data)
     overview = NIRI_QML if (STATE / "niri-original.qml").exists() else OVERVIEW_QML
     if (STATE / "efficiency-v1.json").exists():

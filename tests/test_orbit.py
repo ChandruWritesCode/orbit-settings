@@ -46,7 +46,7 @@ class Project(unittest.TestCase):
     def test_snapshot_matches_fields(self):
         data=o.load_preset()
         self.assertEqual(len(data['settings']),319)
-        self.assertEqual(len(o.fields),336)
+        self.assertEqual(len(o.fields),447)
         for key,x in data["settings"].items():
             self.assertIn(key,o.fields)
             c=o.fields[key][4]
@@ -65,7 +65,7 @@ class Project(unittest.TestCase):
         raw=o.read_settings()
         self.assertEqual(set(raw),{'j'})
         v=o.values(raw)
-        self.assertEqual(len(v),68)
+        self.assertEqual(len(v),69)
         changes,skips=o.preset_plan(raw,v,o.load_preset())
         self.assertIn('snapStrength',skips)
         self.assertTrue(changes)

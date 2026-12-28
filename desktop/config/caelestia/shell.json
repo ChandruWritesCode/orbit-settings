@@ -1,0 +1,175 @@
+{
+  "appearance": {
+    "transparency": {
+      "base": 1,
+      "enabled": true,
+      "layers": 1
+    }
+  },
+  "background": {
+    "visualiser": {
+      "enabled": true
+    },
+    "wallpaperEnabled": true
+  },
+  "bar": {
+    "activeWindow": {
+      "compact": false,
+      "inverted": false,
+      "showOnHover": true
+    },
+    "clock": {
+      "background": true,
+      "showDate": true,
+      "showSeconds": true
+    },
+    "dragThreshold": 15,
+    "persistent": false,
+    "scrollActions": {
+      "workspaces": true
+    },
+    "showOnHover": true,
+    "statusIcons": [
+      {
+        "enabled": true,
+        "id": "network"
+      },
+      {
+        "enabled": true,
+        "id": "bluetooth"
+      },
+      {
+        "enabled": true,
+        "id": "lockStatus"
+      },
+      {
+        "enabled": true,
+        "id": "audio"
+      },
+      {
+        "enabled": true,
+        "id": "microphone"
+      },
+      {
+        "enabled": true,
+        "id": "battery"
+      }
+    ],
+    "tray": {
+      "background": true,
+      "compact": true,
+      "recolour": true
+    },
+    "workspaces": {
+      "occupiedBg": true
+    }
+  },
+  "border": {
+    "thickness": 0
+  },
+  "dashboard": {
+    "dragThreshold": 10,
+    "enabled": true,
+    "showClockSeconds": true
+  },
+  "general": {
+    "idle": {
+      "inhibitWhenAudio": false,
+      "inhibitWhenCharging": false,
+      "lockBeforeSleep": true,
+      "timeouts": [
+        {
+          "enabled": true,
+          "idleAction": "lock",
+          "inhibitWhenAudio": false,
+          "inhibitWhenCharging": false,
+          "respectInhibitors": true,
+          "timeout": 300
+        },
+        {
+          "enabled": true,
+          "idleAction": "dpms off",
+          "inhibitWhenAudio": false,
+          "inhibitWhenCharging": false,
+          "respectInhibitors": true,
+          "returnAction": "dpms on",
+          "timeout": 420
+        }
+      ]
+    },
+    "mediaGifSpeedAdjustment": 150
+  },
+  "launcher": {
+    "actionPrefix": ">",
+    "dragThreshold": 0,
+    "favouriteApps": [
+      "chatgpt",
+      "com.github.taiko2k.tauonmb"
+    ],
+    "showOnHover": false,
+    "useFuzzy": {
+      "actions": true,
+      "apps": true,
+      "schemes": true,
+      "variants": true,
+      "wallpapers": true
+    }
+  },
+  "lock": {
+    "useWallpaper": true
+  },
+  "notifs": {
+    "expire": true
+  },
+  "osd": {
+    "enableMicrophone": false
+  },
+  "services": {
+    "sensorUnits": "Celsius",
+    "smartScheme": true,
+    "visualiserBars": 50,
+    "weatherUnits": "Celsius"
+  },
+  "sidebar": {
+    "dragThreshold": 200,
+    "enabled": true,
+    "showOnHover": false
+  },
+  "utilities": {
+    "maxToasts": 6,
+    "quickToggles": [
+      {
+        "enabled": true,
+        "id": "wifi"
+      },
+      {
+        "enabled": true,
+        "id": "bluetooth"
+      },
+      {
+        "enabled": true,
+        "id": "mic"
+      },
+      {
+        "enabled": true,
+        "id": "settings"
+      },
+      {
+        "enabled": true,
+        "id": "gameMode"
+      },
+      {
+        "enabled": true,
+        "id": "dnd"
+      },
+      {
+        "enabled": true,
+        "id": "vpn"
+      }
+    ],
+    "toasts": {
+      "fullscreen": "important",
+      "nowPlaying": true
+    }
+  }
+}

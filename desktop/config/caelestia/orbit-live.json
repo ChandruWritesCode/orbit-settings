@@ -1,0 +1,14 @@
+{
+  "enabled": false,
+  "video": "",
+  "battery": "",
+  "automatic": true,
+  "frame": 26,
+  "batteryFrame": 40,
+  "seconds": 10,
+  "speed": 1,
+  "blur": 0.1,
+  "fade": 650,
+  "freezeFade": 0,
+  "saver": false
+}

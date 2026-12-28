@@ -218,6 +218,10 @@ class Studio:
                 out["tabs"]=out["tabs"][:m.start()]+lookup[name]+out["tabs"][m.end():]
         if self.rules is not None:out["u"]=write_rules(out["u"],self.rules)
         return out
+    def desktop_import(self):
+        import desktop_import
+        desktop_import.show(self)
+
     def home(self):
         w=self.w
         w.list.addWidget(self.o.label("Edit a setting, review the differences, then Apply. Tools marked “Now” run immediately.",self.o.muted,True))
@@ -225,7 +229,7 @@ class Studio:
           ("Caelestia",[( "All 306 settings",self.browse),("Fonts & spacing",lambda:self.browse("appearance.")),("Bar & tray",lambda:self.browse("bar.")),
            ("Dashboard",lambda:self.browse("dashboard.")),("Quick toggles",lambda:self.browse("utilities.")),("Lock & session",lambda:self.browse("lock.")),
            ("Notifications",lambda:self.browse("notifs.")),("Player & services",lambda:self.browse("services.")),("Launcher",lambda:self.browse("launcher."))]),
-          ("Profiles & recovery",[("Review changes",self.preview),("Try for 15 seconds",self.trial),("Snapshots",self.snapshots),
+          ("Profiles & recovery",[("Chandru’s desktop",self.desktop_import),("Review changes",self.preview),("Try for 15 seconds",self.trial),("Snapshots",self.snapshots),
            ("Export profile",self.export_profile),("Import profile",self.import_profile),("Compatibility",self.diagnostics),("Saved profiles",self.profile_editor),("Automatic profiles",self.routines),("Video editor",self.clip)]),
           ("Desktop",[("Workspace motion",self.workspace_motion),("Screen time",self.screen_time),("Wallpapers",self.wallpapers),("Palette & contrast",self.colours),("Accessibility",self.access),
             ("Widget controls",self.widgets),("Power monitor",self.battery),("Audio & network",self.system),
