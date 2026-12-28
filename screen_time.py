@@ -4,6 +4,7 @@
 import subprocess,sys
 import argparse, hashlib, json, os, tempfile
 from pathlib import Path
+from orbit_platform import qt_tool
 
 SERVICE = r'''pragma Singleton
 import QtQuick
@@ -464,7 +465,7 @@ def verify(new):
             if source is None: continue
             q=Path(temp)/Path(path).name
             q.write_text(source)
-            subprocess.run(["/usr/lib64/qt6/libexec/qmlcachegen","-o",str(q)+"c",str(q)],check=True)
+            subprocess.run([qt_tool("qmlcachegen"),"-o",str(q)+"c",str(q)],check=True)
 
 def main():
     p=argparse.ArgumentParser()

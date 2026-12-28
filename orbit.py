@@ -1,11 +1,12 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Orbit • Personal settings for Fedora, Caelestia 2.5 and Hyprland 0.57.
+"""Orbit • Personal settings for Caelestia 2.5 and Hyprland 0.57.
 No service, network client, elevated privileges or changes to system files.
 """
 
 import sys, os, shutil, json, re, tempfile, subprocess, datetime, math
 from pathlib import Path
+from orbit_platform import qt_tool
 from studio import Studio, read_rules, write_rules, START as RULE_START
 from PyQt6.QtCore import *
 from PyQt6.QtGui import *
@@ -982,7 +983,7 @@ def live_plan(undo=False):
                 continue
             test = Path(temp) / path.name
             test.write_text(content)
-            cmd("/usr/lib64/qt6/libexec/qmlcachegen", "-o", str(test) + "c", str(test))
+            cmd(qt_tool("qmlcachegen"), "-o", str(test) + "c", str(test))
     return before, after
 
 
@@ -1373,7 +1374,7 @@ def palette_plan(undo=False):
             after[file]=text
             dest=Path(tmp)/file.name
             dest.write_text(text)
-            cmd("/usr/lib64/qt6/libexec/qmlcachegen","-o",str(dest)+"c",str(dest))
+            cmd(qt_tool("qmlcachegen"),"-o",str(dest)+"c",str(dest))
     return before,after
 
 
@@ -2813,7 +2814,7 @@ def verify_modules(after, paths):
                 continue
             file = Path(temp) / Path(MODULES[name]).name
             file.write_text(after[name])
-            cmd("/usr/lib64/qt6/libexec/qmlcachegen", "-o", str(file) + "c", str(file))
+            cmd(qt_tool("qmlcachegen"), "-o", str(file) + "c", str(file))
 
 
 def restore_data(path, current):
@@ -3488,7 +3489,7 @@ def asset_path(value):
     if value.startswith("root:/"):
         rel = value[len("root:/"):]
         for base in (CFG / "quickshell/caelestia", HOME / ".local/share/quickshell/caelestia",
-                     Path("/usr/share/quickshell/caelestia"), Path("/usr/lib/qt6/qml/caelestia")):
+                     Path("/etc/xdg/quickshell/caelestia"), Path("/usr/share/quickshell/caelestia"), Path("/usr/lib/qt6/qml/caelestia")):
             candidate = base / rel
             if candidate.is_file():
                 return candidate
@@ -4881,7 +4882,7 @@ class Orbit(QMainWindow):
             )
             self.list.addWidget(
                 label(
-                    "Orbit Settings   •   2.0   /   Fedora 45\nNo background service. Quit the app after applying changes.",
+                    "Orbit Settings   •   2.0   /   Linux\nNo background service. Quit the app after applying changes.",
                     muted,
                     True,
                 )
@@ -5977,8 +5978,8 @@ def material_overview(undo=False, dry=False):
     with tempfile.TemporaryDirectory() as td:
         test = Path(td)/"shell.qml"
         test.write_text(target)
-        cmd("/usr/lib64/qt6/bin/qmlformat", str(test))
-        cmd("/usr/lib64/qt6/libexec/qmlcachegen", "-o", str(test)+"c", str(test))
+        cmd(qt_tool("qmlformat"), str(test))
+        cmd(qt_tool("qmlcachegen"), "-o", str(test)+"c", str(test))
     validate(after)
     if dry:
         print("Overview and Hyprland configuration validated. No changes made.")
@@ -6029,7 +6030,7 @@ def switch_overview(undo=False):
     with tempfile.TemporaryDirectory() as td:
         file = Path(td)/"shell.qml"
         file.write_text(target)
-        cmd("/usr/lib64/qt6/libexec/qmlcachegen", "-o", str(file)+"c", str(file))
+        cmd(qt_tool("qmlcachegen"), "-o", str(file)+"c", str(file))
     check(path.read_text()==old, "Overview changed during setup.")
     if not undo and old!=target:
         atomic(record,old)
@@ -6448,7 +6449,7 @@ def efficiency(undo=False):
             for name in changed:
                 f = Path(td) / name
                 f.write_text(target[name])
-                cmd("/usr/lib64/qt6/libexec/qmlcachegen", "-o", str(f)+"c", str(f))
+                cmd(qt_tool("qmlcachegen"), "-o", str(f)+"c", str(f))
         if not record.exists():
             atomic(record, dump(dict(before=current, after=target)))
     done = []
@@ -6507,7 +6508,7 @@ def install():
     read()
     APP.mkdir(parents=True, exist_ok=True)
     source=Path(__file__).resolve().parent
-    for name in ("studio.py","presets/widget-layout.json","presets/shell-extras.json","docs/caelestia-2.5.json","docs/MODULES.md"):
+    for name in ("studio.py","orbit_platform.py","workspace_motion.py","screen_time.py","overview.qml","presets/widget-layout.json","presets/shell-extras.json","docs/caelestia-2.5.json","docs/MODULES.md"):
         atomic(APP/name,(source/name).read_text())
     atomic(APP/"presets/chandru.json",data)
     overview = NIRI_QML if (STATE / "niri-original.qml").exists() else OVERVIEW_QML
@@ -6527,7 +6528,7 @@ def install():
 Type=Application
 Name=Orbit Settings
 Comment=Customise your Caelestia and Hyprland desktop
-Exec=/usr/bin/python3 "{target}"
+Exec="{sys.executable}" "{target}"
 Icon={iconfile}
 Terminal=false
 Categories=Settings;DesktopSettings;

@@ -2,6 +2,16 @@
 """Add a reversible eDP-1 HDR control to the local Caelestia utilities card."""
 import fcntl, hashlib, json, os, re, shutil, subprocess as sp, sys, tempfile, time
 from pathlib import Path
+
+def qt_tool(name):
+    # The copied device helper only needs the resolver during patch installation.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    try:
+        from orbit_platform import qt_tool as resolve
+        return resolve(name)
+    finally:
+        sys.path.pop(0)
+
 HOME=Path.home()
 STATE=HOME/'.local/state/orbit-hdr'
 APP=STATE/'hdr.py'
@@ -422,7 +432,7 @@ def verify(b,gui):
     with tempfile.TemporaryDirectory() as t:
         q=Path(t)/'Content.qml'
         q.write_bytes(b)
-        run('/usr/lib64/qt6/libexec/qmlcachegen','-o',str(q)+'c',str(q))
+        run(qt_tool("qmlcachegen"),'-o',str(q)+'c',str(q))
         lua=Path(t)/'test.lua'
         for target in ('srgb','hdr'):
             rule=change(MARK.sub(b'',gui),target)
@@ -459,7 +469,7 @@ def install(arg):
     with tempfile.TemporaryDirectory() as d:
         t=Path(d)/'Brightness.qml'
         t.write_bytes(service)
-        run('/usr/lib64/qt6/libexec/qmlcachegen','-o',str(t)+'c',str(t))
+        run(qt_tool("qmlcachegen"),'-o',str(t)+'c',str(t))
     if arg!='--undo':read_level()
     if arg=='--check':
         print('Both Hyprland modes and utilities QML passed validation.');return

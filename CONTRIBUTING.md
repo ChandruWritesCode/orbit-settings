@@ -1,11 +1,11 @@
 # Contributing to Orbit
 
-Start with the [installation prerequisites](README.md#install-on-fedora) and [configuration map](docs/ARCHITECTURE.md). Run the editor from source during development.
+Start with the [installation prerequisites](README.md#install-on-linux) and [configuration map](docs/ARCHITECTURE.md). Run the editor from source during development.
 
 ```bash
-/usr/bin/python3 -B -m unittest discover -s tests
-/usr/bin/python3 install.py --check
-/usr/bin/python3 orbit.py --shell-only
+python3 -B -m unittest discover -s tests
+python3 install.py --check
+python3 orbit.py --shell-only
 ```
 
 The unit tests use a temporary home. The compatibility check reads your current desktop files. Run live reload, gesture, phone and display tests only in a suitable session. Report which integrations you actually tested.

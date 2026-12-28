@@ -2,7 +2,7 @@
 
 A graphical editor for [Caelestia Shell](https://github.com/caelestia-dots/shell) and the [Hyprland Lua dotfiles](https://github.com/caelestia-dots/caelestia). Tune scrolling, switch between windows by icon, and see where your screen time goes. Review staged edits before applying them and restore earlier settings from local snapshots.
 
-[Install](#install-on-fedora) · [Update](#update-or-roll-back) · [Desktop guide](docs/DESKTOP.md) · [Troubleshooting](docs/USAGE.md#troubleshooting) · [Contribute](CONTRIBUTING.md)
+[Install](#install-on-linux) · [Update](#update-or-roll-back) · [Desktop guide](docs/DESKTOP.md) · [Troubleshooting](docs/USAGE.md#troubleshooting) · [Contribute](CONTRIBUTING.md)
 
 ![Orbit Studio with profile, recovery and desktop controls](docs/studio.png)
 
@@ -18,21 +18,46 @@ A graphical editor for [Caelestia Shell](https://github.com/caelestia-dots/shell
 | [Live wallpaper](docs/DESKTOP.md#live-wallpaper) | Cache a silent, optimised video for lock and unlock playback. Keep the source file unchanged. |
 | [Optional tools](docs/DESKTOP.md#optional-integrations-for-existing-setups) | Check Bluetooth, shared Wi-Fi phone mirroring, Intel HDR and battery-aware widget support before applying individual helpers. |
 
-## Install on Fedora
+## Install on Linux
 
-Save a setting in Caelestia first so that `~/.config/caelestia/shell.json` exists. Close older Orbit windows and back up your dotfiles. Only the dependency installation needs sudo.
+Start with a working Caelestia desktop. Save one setting to create `~/.config/caelestia/shell.json`, close older Orbit windows and back up your dotfiles. Choose the dependency command for your system.
+
+**Arch Linux and Arch derivatives** (including EndeavourOS and CachyOS)
 
 ```bash
-sudo dnf install git python3 python3-pyqt6 python3-gobject
+sudo pacman -S --needed git python python-pyqt6 python-gobject qt6-declarative
+```
+
+**Fedora**
+
+```bash
+sudo dnf install git python3 python3-pyqt6 python3-gobject qt6-qtdeclarative-devel
+```
+
+**Debian and Ubuntu** with an existing compatible Caelestia installation
+
+```bash
+sudo apt install git python3 python3-pyqt6 python3-gi qt6-declarative-dev-tools
+```
+
+**Other distributions** can use the same installer with Git, a recent Python 3 (3.12+ recommended) and PyQt6. Add PyGObject for app discovery and Qt 6 declarative tools for QML edits. The installer checks the running interpreter and reports optional tools. It never runs a package manager.
+
+### Install as your desktop user
+
+Use the Python environment that provides PyQt6. Keep it available after installation because the application launcher uses that interpreter.
+
+```bash
 git clone https://github.com/ChandruWritesCode/orbit-settings.git
 cd orbit-settings
-/usr/bin/python3 install.py --check
-/usr/bin/python3 install.py --open
+python3 install.py --check
+python3 install.py --open
 ```
 
 If you downloaded the source ZIP, extract it and run the last two commands inside the extracted folder. **Check** reads the current configuration and tests the editor offscreen. **Open** installs the app for your account and opens Studio. Launch **Orbit Settings** from the application menu thereafter.
 
-To try the editor without installing it, run `/usr/bin/python3 orbit.py --shell-only`. Shell-only mode exposes 68 direct JSON controls. Orbit automatically enables additional pages when it finds the [expected Lua files](docs/USAGE.md#configuration-detection). Available fields depend on your installed modules. The Studio catalogue overlaps these controls.
+Orbit targets the Caelestia 2.5 configuration layout. Distribution support depends on compatible versions and paths. Packaged or read-only shell trees can use JSON settings. Optional QML patches require matching writable user files under `~/.config/quickshell/caelestia`. See [dependencies and paths](docs/USAGE.md#dependencies).
+
+To try the editor without installing it, run `python3 orbit.py --shell-only`. Shell-only mode exposes 68 direct JSON controls. Orbit automatically enables additional pages when it finds the [expected Lua files](docs/USAGE.md#configuration-detection). Available fields depend on your installed modules. The Studio catalogue overlaps these controls.
 
 ## First edit
 
@@ -72,11 +97,11 @@ Close Orbit and run these commands from a checkout on `main`.
 
 ```bash
 git pull --ff-only
-/usr/bin/python3 install.py --check
-/usr/bin/python3 install.py --open
+python3 install.py --check
+python3 install.py --open
 ```
 
-An app update leaves existing shell modules in place. [Update or restore them separately](docs/DESKTOP.md#updating-an-existing-setup). For settings, use **Backups**. For the previous app version, close Orbit and run `/usr/bin/python3 install.py --undo` from the checkout used to install the update.
+An app update leaves existing shell modules in place. [Update or restore them separately](docs/DESKTOP.md#updating-an-existing-setup). For settings, use **Backups**. For the previous app version, close Orbit and run `python3 install.py --undo` from the checkout used to install the update.
 
 ## Suggested preset
 

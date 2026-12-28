@@ -2,6 +2,16 @@
 """Battery-only widget throttling and one-shot battery diagnostics for the Vivobook."""
 from pathlib import Path
 import json, os, subprocess as sp, sys, tempfile, time, statistics, hashlib
+
+def qt_tool(name):
+    # The copied device helper only needs the resolver during patch installation.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    try:
+        from orbit_platform import qt_tool as resolve
+        return resolve(name)
+    finally:
+        sys.path.pop(0)
+
 Q=Path.home()/'.config/quickshell/desktop-widget-control/ui/DwcData.qml'
 S=Path.home()/'.local/state/orbit-eco'
 B=S/'backup.json'
@@ -39,7 +49,7 @@ def install(action):
     dest=orig if action=='--undo' else patch(orig)
     with tempfile.TemporaryDirectory() as d:
         f=Path(d)/Q.name;f.write_text(dest)
-        sp.run(['/usr/lib64/qt6/libexec/qmlcachegen','-o',str(f)+'c',str(f)],check=True)
+        sp.run([qt_tool("qmlcachegen"),'-o',str(f)+'c',str(f)],check=True)
     if action=='--check':print('Widget QML validated.');return
     if cur==dest:
         if action=='--undo':B.unlink()

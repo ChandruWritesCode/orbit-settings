@@ -2,6 +2,16 @@
 """Orbit Phone shared Wi-Fi update. Run as desktop user. --check or --undo."""
 from pathlib import Path
 import os,sys,tempfile,json,hashlib,subprocess as sp,time,shutil
+
+def qt_tool(name):
+    # The copied device helper only needs the resolver during patch installation.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    try:
+        from orbit_platform import qt_tool as resolve
+        return resolve(name)
+    finally:
+        sys.path.pop(0)
+
 home=Path.home()
 base=home/'.config/quickshell'
 dash=base/'caelestia/modules/dashboard'
@@ -16,7 +26,7 @@ def network():
         uuid,_,dev=entry.partition(':')
         if re.fullmatch('[a-fA-F0-9-]{36}',uuid) and re.fullmatch(r'[\w.-]+',dev) and (Path('/sys/class/net')/dev/'wireless').exists():
             return uuid,dev
-    raise ValueError('Connect Fedora to Wi-Fi first.')
+    raise ValueError('Connect your computer to Wi-Fi first.')
 
 def address(text,dev):
     try: a=ipaddress.IPv4Address(text.strip())
@@ -366,7 +376,7 @@ def install(arg):
             tmp=Path(td)/p.name
             tmp.write_bytes(b)
             if p.suffix=='.py':compile(b,str(p),'exec')
-            elif p.suffix=='.qml':sp.run(['/usr/lib64/qt6/libexec/qmlcachegen','-o',str(tmp)+'c',str(tmp)],check=True)
+            elif p.suffix=='.qml':sp.run([qt_tool("qmlcachegen"),'-o',str(tmp)+'c',str(tmp)],check=True)
             elif p.parent.name=='bin':sp.run(['bash','-n',str(tmp)],check=True)
     if arg=='--check' or before==out:print('Orbit Phone checks passed.');return
     state.mkdir(mode=0o700,parents=True,exist_ok=True)

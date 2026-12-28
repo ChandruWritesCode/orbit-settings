@@ -1,6 +1,6 @@
 # Desktop features
 
-[Install Orbit](../README.md#install-on-fedora) · [Overview](#overview) · [Screen Time](#private-screen-time) · [Optional tools](#optional-integrations-for-existing-setups)
+[Install Orbit](../README.md#install-on-linux) · [Overview](#overview) · [Screen Time](#private-screen-time) · [Optional tools](#optional-integrations-for-existing-setups)
 
 ## Updating an existing setup
 

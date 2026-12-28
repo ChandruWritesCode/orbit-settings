@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path
+from orbit_platform import qt_tool
 
 STYLES = (
     ("Material rows", "One row per workspace. Icons rise in sequence."),
@@ -73,7 +74,7 @@ def apply(path, state, style, default, expected):
         with tempfile.TemporaryDirectory() as d:
             file = Path(d) / "shell.qml"
             file.write_text(new)
-            subprocess.run(["/usr/lib64/qt6/libexec/qmlcachegen","-o",str(file)+"c",str(file)],check=True)
+            subprocess.run([qt_tool("qmlcachegen"),"-o",str(file)+"c",str(file)],check=True)
     if (path.read_text() if path.exists() else None) != old:
         raise ValueError("Overview was edited during validation.")
     if style:

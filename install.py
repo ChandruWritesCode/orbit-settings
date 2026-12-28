@@ -9,7 +9,7 @@ HOME=Path.home()
 APP=HOME/".local/share/orbit-settings"
 HISTORY=HOME/".local/state/orbit-settings/install-history"
 DESKTOP=HOME/".local/share/applications/orbit-settings.desktop"
-PAYLOAD=("orbit.py","studio.py","workspace_motion.py","overview.qml","screen_time.py","presets/chandru.json","presets/widget-layout.json","presets/shell-extras.json",
+PAYLOAD=("orbit.py","orbit_platform.py","studio.py","workspace_motion.py","overview.qml","screen_time.py","presets/chandru.json","presets/widget-layout.json","presets/shell-extras.json",
          "docs/caelestia-2.5.json","docs/MODULES.md","docs/STUDIO.md","LICENSE")
 DEST={name:APP/name for name in PAYLOAD+("orbit.png",)}|{"launcher":DESKTOP}
 def hashfile(p):
@@ -29,6 +29,19 @@ def check_targets():
             raise RuntimeError("Use an ordinary installation directory. Linked path found at "+str(p))
         if p.exists() and not p.is_file():raise RuntimeError("Expected a file at "+str(p))
 def preflight():
+    from orbit_platform import dependency_hint, distro, qt_tool
+    print(distro().get("PRETTY_NAME", "Linux"), "·", sys.executable, flush=True)
+    try:
+        from PyQt6 import QtCore, QtGui, QtWidgets
+    except ImportError as error:
+        raise RuntimeError(f"{error}\n{dependency_hint()}") from error
+    for name in ("qmlcachegen", "qmlformat"):
+        try:
+            print(name, qt_tool(name))
+        except RuntimeError as error:
+            print("Optional QML editing:", error)
+    if not (HOME/".config/caelestia/shell.json").is_file():
+        raise RuntimeError("Save a setting in Caelestia first to create ~/.config/caelestia/shell.json.")
     for name in PAYLOAD:
         if not (ROOT/name).is_file():raise RuntimeError("Missing "+name+". Extract the whole project and retry.")
     env=dict(os.environ,QT_QPA_PLATFORM="offscreen",PYTHONDONTWRITEBYTECODE="1")

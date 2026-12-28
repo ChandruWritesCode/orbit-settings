@@ -10,21 +10,18 @@ The reference build uses Python 3.15, PyQt6 6.12, Fedora 45 and the Caelestia 2.
 
 | Purpose | Requirements |
 |---|---|
-| Basic GUI | Python 3, PyQt6 Core, Gui and Widgets. Use the system Python if PyQt6 is installed through RPM. |
+| Basic GUI | Python 3, PyQt6 Core, Gui and Widgets. Use the system Python if PyQt6 is installed by your package manager. |
 | Full editor | Lua-based Caelestia dotfiles, Hyprland with `--verify-config`, hyprctl for live operations and libxkbcommon for named keys. |
 | App shortcuts | PyGObject with Gio, gtk-launch, desktop entries and xdg-open. |
 | Shell actions | Caelestia CLI, Quickshell (`qs`) and a working user session bus. |
 | Video and colour tools | ffmpeg, ffprobe, mpv for preview, NumPy for the optional sample, Pillow, materialyoucolor and the compatible caelestia Python module. |
-| Editing QML | Fedora Qt 6 qmlcachegen under /usr/lib64/qt6/libexec. Some overview operations also need qmlformat. |
+| Editing QML | Qt 6 qmlcachegen. Some overview operations also need qmlformat. |
 | Device buttons | wlr-randr, brightnessctl, tlpctl, pavucontrol and an appropriate hardware or service configuration. |
 | Optional integrations | See [module matrix](MODULES.md). |
 
-A minimal Fedora setup for launch and application discovery can use
+See [Linux installation](../README.md#install-on-linux) for Arch, Fedora and Debian-family commands. To check your interpreter, run `python3 -c 'from PyQt6 import QtCore, QtGui, QtWidgets'`.
 
-```bash
-sudo dnf install python3 python3-pyqt6 python3-gobject
-python3 -c 'from PyQt6 import QtCore, QtGui, QtWidgets'
-```
+Orbit looks in Qt’s reported directories, standard Qt 6 folders (including Arch, Fedora and multiarch paths), then PATH. For a custom Qt installation, set `ORBIT_QMLCACHEGEN` and `ORBIT_QMLFORMAT` to the full executable paths in the environment used to launch Orbit. Missing tools leave basic JSON editing available. Keep the checkout together when running optional integration scripts so they can import `orbit_platform.py`.
 
 The package installation uses administrative privileges. Run every Orbit command as your normal user. Package names and optional dependency availability vary by distribution.
 
@@ -48,7 +45,7 @@ If any are absent, Orbit opens in shell-only mode. Use `--shell-only` explicitly
 
 ## Installation
 
-Close existing Orbit windows. Follow the [Fedora installation steps](../README.md#install-on-fedora). Run these commands inside the source directory as your desktop user.
+Close existing Orbit windows. Follow the [Linux installation steps](../README.md#install-on-linux). Run these commands inside the source directory as your desktop user.
 
 | Command | Effect |
 |---|---|
@@ -105,14 +102,14 @@ Profile images have a separate `asset-backups` directory when a prior image exis
 | Screen time tab missing | The app installer leaves tracking off. Run `python3 screen_time.py --check` from the checkout, install the module if compatible and reload Caelestia. |
 | Yesterday is blank or a total looks low | History begins when tracking starts. Check idle time, lock state and the [counting rules](DESKTOP.md#what-gets-saved). Background apps do not accrue focused time. |
 | Export refused | Pick a new filename in a writable directory. The exporter will not replace a previous report. |
-| Missing PyQt6 or Gio | Check the Python executable. Try /usr/bin/python3 with distribution packages. |
+| Missing PyQt6 or Gio | Check the Python executable. Try python3 with distribution packages. |
 | Only a few pages | Read the shell-only notice and check the required paths. Keep this mode when using unrelated dotfiles. |
 | Missing widget, phone or gesture options | The corresponding integration is absent or does not match the expected structure. Check [Modules](MODULES.md). |
 | Preset and app versions differ | Restore the matching JSON and Python files from one release. Reinstall both together. |
 | Managed Lua block edited | Back up the file, compare with a restore point and keep manual code outside generated markers. Do not delete the block blindly. |
 | Shortcut shows in Orbit but does nothing | Confirm the app is installed and the active session is Hyprland. Inspect `hyprctl configerrors` and check for conflicting live bindings. |
 | Invalid JSON or changed configuration | Fix JSON syntax or reload after preserving other edits. Check that the target is an ordinary writable file. |
-| Missing qmlcachegen or unknown QML snippet | Confirm the Fedora Qt path and module version. Stop the optional patch if validation fails. |
+| Missing qmlcachegen or unknown QML snippet | Check the paths printed by `python3 install.py --check` and confirm the module version. Stop the optional patch if validation fails. |
 | Session bus, portal or display unavailable | Run inside the same graphical session as the shell. An offscreen test cannot validate IPC. |
 | Colour or video preview fails | Choose an accessible local file and check Qt image codecs, ffprobe, ffmpeg and the optional Python dependencies. |
 

@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Refresh the metadata snapshot from the installed Fedora Caelestia Config QML tooling file."""
+"""Refresh the metadata snapshot from the installed Caelestia Config QML tooling file."""
 import re,sys
 from pathlib import Path
-text=Path('/usr/lib64/qt6/qml/Caelestia/Config/caelestia-config.qmltypes').read_text()
+from PyQt6.QtCore import QLibraryInfo
+root = Path(QLibraryInfo.path(QLibraryInfo.LibraryPath.QmlImportsPath))
+text=(root/'Caelestia/Config/caelestia-config.qmltypes').read_text()
 classes={}
 for c in text.split('    Component {')[1:]:
  name=re.search(r'^        name: "([^"]+)"',c,re.M)[1].split('::')[-1]

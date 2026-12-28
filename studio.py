@@ -117,6 +117,20 @@ def tree(parent,names):
     t.header().setSectionResizeMode(0,QHeaderView.ResizeMode.Stretch)
     parent.addWidget(t,1);return t
 
+def versions():
+    from orbit_platform import distro
+    from PyQt6.QtCore import PYQT_VERSION_STR, qVersion
+    rows = [distro().get("PRETTY_NAME", "Linux"), f"Python {sys.version.split()[0]}",
+            f"PyQt {PYQT_VERSION_STR} · Qt {qVersion()}"]
+    for tool in ("caelestia", "qs", "Hyprland"):
+        try:
+            result = run(tool, "--version")
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+            result = shutil.which(tool) or "not found"
+        rows.append(f"{tool}: {result}")
+    return "\n".join(rows)
+
+
 def run(*args,timeout=4):
     p=subprocess.run(args,capture_output=True,text=True,timeout=timeout)
     fail_if(p.returncode,(p.stderr or p.stdout or "Tool failed")[-600:])
@@ -711,7 +725,7 @@ class Studio:
             for a,f,c in [("Check","--"+flag,True),("Install","--"+flag,False),("Undo","--undo-"+flag,False)]:
                 self.button(row,a,lambda f=f,c=c:launch(f,c))
         self.button(l,"Open local module guide",lambda:QDesktopServices.openUrl(QUrl.fromLocalFile(str(ROOT/"docs/MODULES.md"))))
-        self.button(l,"Show installed versions",lambda:view(d,"RPM versions",run("rpm","-q","caelestia-shell","caelestia-cli","hyprland","python3-pyqt6")))
+        self.button(l,"Show installed versions",lambda:view(d,"Installed versions",versions()))
         d.exec()
 
     def memory(self):

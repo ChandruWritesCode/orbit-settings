@@ -2,6 +2,16 @@
 """Local Caelestia Bluetooth repair. Install without sudo, or use --check / --undo."""
 import html,os,sys,time,tempfile,subprocess as sp,json,re,shutil,hashlib,fcntl
 from pathlib import Path
+
+def qt_tool(name):
+    # The copied device helper only needs the resolver during patch installation.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    try:
+        from orbit_platform import qt_tool as resolve
+        return resolve(name)
+    finally:
+        sys.path.pop(0)
+
 from gi.repository import Gio,GLib
 HOME=Path.home()
 SHELL=HOME/'.config/quickshell/caelestia'
@@ -369,7 +379,7 @@ def install(mode):
             for path,data in zip(targets[:-1],updated):
                 temp=Path(directory)/path.name
                 temp.write_bytes(data)
-                sp.run(['/usr/lib64/qt6/libexec/qmlcachegen','-o',str(temp)+'c',str(temp)],check=True)
+                sp.run([qt_tool("qmlcachegen"),'-o',str(temp)+'c',str(temp)],check=True)
         print('Five Bluetooth components compiled.')
         if mode=='--check':return
         if updated==before:
